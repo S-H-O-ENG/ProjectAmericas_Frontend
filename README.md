@@ -6,6 +6,7 @@
 
 # 🌴 PROJECT AMERICAS 🏎️
 ### Sistema Integral de Gestión e Inventario Automotriz
+[https://replicate.delivery/xpbh/2N98A6f94x4kG977U0v8R41996N678e865L184T8P7750W6SA/image_0.png]
 
 [![Estado](https://img.shields.io/badge/ESTADO-EN%20DESARROLLO-ff2a85?style=for-the-badge&logo=git&logoColor=white)](https://github.com/)
 [![Frontend](https://img.shields.io/badge/FRONTEND-REACT-00f0ff?style=for-the-badge&logo=react&logoColor=black)](https://reactjs.org/)
