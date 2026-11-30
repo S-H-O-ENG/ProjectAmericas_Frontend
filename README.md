@@ -1,28 +1,26 @@
-# Project Americas
+<div align="center">
 
-<!-- Banner Neón -->
-<img src="https://replicate.delivery/xpbh/2N98A6f94x4kG977U0v8R41996N678e865L184T8P7750W6SA/image_0.png" alt="Project Americas Banner" width="100%" />
+<!-- Si las subiste directamente en la raíz de tu proyecto -->
+<img src="banner.png" alt="Project Americas Banner" width="100%" />
 
-<!-- Logo Neón (Opcional, debajo del banner) -->
-<img src="https://replicate.delivery/xpbh/R3t97p9L3q4nFh68n3S9Y33f8f4L779f55J874R8L7750W6SA/image_1.png" alt="Project Americas Logo" width="200px" />
+<br>
+
+<img src="logo.png" alt="Project Americas Logo" width="220px" />
 
 # 🌴 PROJECT AMERICAS 🏎️
 ### Sistema Integral de Gestión e Inventario Automotriz
-
-<!-- Aquí mantienes los badges que ya teníamos -->
-[![Estado](https://img.shields.io/badge/ESTADO-EN%20DESARROLLO-ff2a85?style=for-the-badge&logo=git&logoColor=white)](https://github.com/)
-[![Frontend](https://img.shields.io/badge/FRONTEND-REACT-00f0ff?style=for-the-badge&logo=react&logoColor=black)](https://reactjs.org/)
-[![Backend](https://img.shields.io/badge/BACKEND-SPRING%20BOOT-9d4edd?style=for-the-badge&logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
-
-</div>
-### Sistema Integral de Gestión e Inventario Automotriz
-
 
 [![Estado](https://img.shields.io/badge/ESTADO-EN%20DESARROLLO-ff2a85?style=for-the-badge&logo=git&logoColor=white)](https://github.com/)
 [![Frontend](https://img.shields.io/badge/FRONTEND-REACT-00f0ff?style=for-the-badge&logo=react&logoColor=black)](https://reactjs.org/)
 [![Backend](https://img.shields.io/badge/BACKEND-SPRING%20BOOT-9d4edd?style=for-the-badge&logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
 
 *Un nuevo comienzo para el control total de taller mecánico: precisión operativa bajo la estética neón de Vice City.*
+
+---
+
+[Explorar Funcionalidades](#-funcionalidades-principales) • [Arquitectura](#-stack-tecnológico) • [Instalación](#-instalación-y-despliegue) • [El Equipo](#-el-equipo)
+
+</div>
 
 ---
 
