@@ -83,7 +83,7 @@ El proyecto se encuentra en desarrollo y en una etapa de reconstrucción y evolu
 
 <div align="center">
   <h1>PRÓXIMAMENTE 🌴</h1>
-  <img src="./assets/project-americas-proximamente.png" alt="Project Americas — Próximamente" width="100%" />
+  <img src="./assets/project-americas-proximamente.jpeg" alt="Project Americas — Próximamente" width="100%" />
   <br />
   <sub><em>Hecho con dedicación por el equipo de Project Americas.</em></sub>
 </div>
