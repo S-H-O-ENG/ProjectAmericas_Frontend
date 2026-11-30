@@ -82,7 +82,8 @@ El proyecto se encuentra en desarrollo y en una etapa de reconstrucción y evolu
 ---
 
 <div align="center">
-  <h3>🌴 PROJECT AMERICAS</h3>
-  <p><strong>BUILD · MANAGE · GROW</strong></p>
-  <sub>Hecho con dedicación por el equipo de Project Americas.</sub>
+  <h1>PRÓXIMAMENTE 🌴</h1>
+  <img src="./assets/project-americas-proximamente.png" alt="Project Americas — Próximamente" width="100%" />
+  <br />
+  <sub><em>Hecho con dedicación por el equipo de Project Americas.</em></sub>
 </div>
