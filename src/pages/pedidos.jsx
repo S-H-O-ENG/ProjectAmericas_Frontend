@@ -112,6 +112,7 @@ function Pedidos() {
 
 
                 {/*aqui agregamos on submit al formulario para que permita que todo lo que se haga aca sea enviado a la funcion designada*/}
+                <h2 className="titulo-form">Nuevo pedido</h2>
 
                 <form className="formulario" onSubmit={enviardatos}>
 

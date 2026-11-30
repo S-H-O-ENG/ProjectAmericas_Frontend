@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import Swal from 'sweetalert2';
-import logoImg from '../assets/logo.png';
+import logoImg from '../assets/ProjectAmericasLogo.jpeg';
 import supraImg from '../assets/supra.png';
 import { useNavigate } from 'react-router-dom';
 import '../css/Clientes.css';
@@ -282,7 +282,7 @@ function GestionClientes({ alSalir }) {
                 <div className="sidebar-logo">
                     <img src={logoImg} alt="Logo Taller" />
                     <div className="sidebar-brand-text">
-                        <h2>Taller De Betancourt</h2>
+                        <h2>Project Americas</h2>
                         <p>Gestión de Clientes</p>
                     </div>
                 </div>

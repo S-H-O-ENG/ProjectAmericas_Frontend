@@ -5,11 +5,12 @@ import axios from 'axios';
 import Swal from 'sweetalert2';
 
 import NavbarJefe from '../components/NavbarJefe';
-import '../css/InicioJefe.css';
+import '../css/PanelJefe.css';
+import '../css/token.css'
 
 const API_URL = 'http://localhost:8080/api/pedidos';
 
-function InicioJefe() {
+function PanelJefe() {
     // Arreglo vacío inicialmente para que React renderice la estructura sin fallar antes de que llegue la respuesta del backend
     const [datos, setDatos] = useState([]);
 
@@ -124,4 +125,4 @@ function InicioJefe() {
     );
 }
 
-export default InicioJefe;
+export default PanelJefe;

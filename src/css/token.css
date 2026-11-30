@@ -1,0 +1,22 @@
+:root {
+  /* Paleta 1: atardecer */
+  --pa-coral: #EB9998;
+  --pa-indigo: #5D549C;
+  --pa-gris-violeta: #6F70A2;
+  --pa-vino: #7E3A63;
+  --pa-lila: #A373D3;
+
+  /* Paleta 2: noche */
+  --pa-celeste: #7AB3C9;
+  --pa-violeta-medio: #7679B5;
+  --pa-menta: #C1EDD0;
+  --pa-lavanda: #9993C3;
+  --pa-noche: #2B3F5A;
+
+  /* Degradado insignia */
+  --pa-atardecer: linear-gradient(135deg, var(--pa-coral), var(--pa-lila) 55%, var(--pa-indigo));
+
+  /* Tipografía */
+  --pa-fuente-titulos: "Bebas Neue", "Oswald", sans-serif;
+  --pa-fuente-texto: "Poppins", system-ui, sans-serif;
+}

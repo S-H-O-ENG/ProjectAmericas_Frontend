@@ -6,7 +6,7 @@ import 'bootstrap/dist/js/bootstrap.bundle.min.js';
 import { BrowserRouter } from 'react-router-dom';
 
 import App from './App.jsx';
-import InicioJefe from './pages/InicioJefe.jsx';
+
 
 ['pushState', 'replaceState'].forEach((metodo) => {
   const original = window.history[metodo];

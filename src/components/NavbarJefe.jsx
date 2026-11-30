@@ -1,6 +1,8 @@
 import { NavLink, useNavigate } from 'react-router-dom';
-import logo from '../assets/logo.png';
+
+import logo from '../assets/ProjectAmericasLogo.jpeg';
 import { CerrarSesion } from '../utils/CerrarSesion.js';
+import '../css/NavbarJefe.css';
 
 function NavbarJefe() {
   const navigate = useNavigate();
@@ -11,11 +13,11 @@ function NavbarJefe() {
   }
 
   return (
-    <header className="header-principal navbar navbar-expand-lg">
+    <header className="header-principal navbar navbar-expand-lg navbar-jefe">
       <div className="container-fluid container-header">
         <div className="logo-marca-wrapper d-flex align-items-center">
-          <img src={logo} alt="Logo Taller" className="logo-header me-2" />
-          <h1 className="marca m-0">TALLER DE BETANCOURT</h1>
+          <img src={logo} alt="Logo Project Americas" className="logo-header me-2" />
+          <h1 className="marca m-0">PROJECT AMERICAS</h1>
         </div>
 
         <button

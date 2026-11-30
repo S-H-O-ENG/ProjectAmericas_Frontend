@@ -1,25 +1,23 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
 import Swal from 'sweetalert2';
-import { Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom';
+import { Routes, Route, useNavigate, useLocation } from 'react-router-dom';
 
-import InicioJefe from './pages/InicioJefe.jsx';
+import PanelJefe from './pages/PanelJefe.jsx';
 import Pedidos from './pages/Pedidos.jsx';
 import Proveedores from './pages/Proveedores.jsx';
-import Inventario from './pages/inventario.jsx';
 import GestionClientes from './pages/GestionClientes.jsx';
 import Movimientos from './pages/Movimientos_Inventario.jsx';
 import ProteccionPaginas from './components/RutasProtegidas.jsx';
+import Inventario from './pages/inventario.jsx';
 
-
-
-import logo from './assets/logo.png';
+import logo from './assets/ProjectAmericasLogo.jpeg';
 import supra from './assets/supra.png';
 import './App.css';
+import './css/token.css';
 
 const LOGIN_URL = 'http://localhost:8080/api/auth/login';
 
-// Ruta de inicio según el rol que devuelve el backend
 const RUTA_POR_ROL = {
   SUPER_ADMIN: '/Inicio',
   admin: '/Inicio',
@@ -27,11 +25,34 @@ const RUTA_POR_ROL = {
   AUXILIAR: '/GestionClientes',
 };
 
+function limpiarModalBootstrap() {
+  document.body.classList.remove('modal-open');
+  document.querySelectorAll('.modal-backdrop').forEach((el) => el.remove());
+  document.body.style.overflow = 'unset';
+  document.body.style.paddingRight = '';
+}
+
 function Landing() {
   const navigate = useNavigate();
   const [mensaje, setMensaje] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+
+  useEffect(() => {
+    const spotlight = document.querySelector('.pa-grid-spotlight');
+    if (!spotlight) return;
+
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) return;
+
+    const handleMouseMove = (e) => {
+      spotlight.style.setProperty('--gx', `${e.clientX}px`);
+      spotlight.style.setProperty('--gy', `${e.clientY}px`);
+    };
+
+    window.addEventListener('mousemove', handleMouseMove, { passive: true });
+    return () => window.removeEventListener('mousemove', handleMouseMove);
+  }, []);
 
   async function login(e) {
     e.preventDefault();
@@ -55,13 +76,8 @@ function Landing() {
       sessionStorage.setItem('token', data.token);
       sessionStorage.setItem('role', data.role);
 
-      // Limpia el modal de Bootstrap antes de navegar
-      document.body.classList.remove('modal-open');
-      document.querySelectorAll('.modal-backdrop').forEach((el) => el.remove());
-      document.body.style.overflow = 'unset';
-      document.body.style.paddingRight = '';
-
-      Swal.fire(`¡Bienvenido/a ${data.nombre}!`);
+      limpiarModalBootstrap();
+      await Swal.fire(`¡Bienvenido/a ${data.nombre}!`);
       navigate(destino);
     } catch (error) {
       if (error.response?.status === 401) {
@@ -71,18 +87,17 @@ function Landing() {
       }
       console.error(error);
     }
-
-
-
   }
 
   return (
     <>
+      <div className="pa-grid-spotlight" aria-hidden="true" />
+
       <header className="header-principal navbar navbar-expand-lg">
         <div className="container-fluid container-header">
           <div className="logo-marca-wrapper d-flex align-items-center">
             <img src={logo} alt="Logo Taller" className="logo-header me-2" />
-            <h1 className="marca m-0">TALLER DE BETANCOURT</h1>
+            <h1 className="marca m-0">Project Americas</h1>
           </div>
 
           <button
@@ -94,15 +109,24 @@ function Landing() {
             aria-expanded="false"
             aria-label="Toggle navigation"
           >
-            <span className="navbar-toggler-icon"></span>
+            <span className="navbar-toggler-icon" />
           </button>
 
           <nav className="collapse navbar-collapse navegar" id="navbarNav">
             <ul className="navbar-nav ms-auto align-items-center">
-              <li className="nav-item"><a className="nav-link" href="#Nosotros">Sobre Nosotros</a></li>
-              <li className="nav-item"><a className="nav-link" href="#donde">Encuéntranos</a></li>
               <li className="nav-item">
-                <button className="btn btn-login-nav" data-bs-toggle="modal" data-bs-target="#loginModal">
+                <a className="nav-link" href="#Nosotros">Sobre Nosotros</a>
+              </li>
+              <li className="nav-item">
+                <a className="nav-link" href="#donde">Encuéntranos</a>
+              </li>
+              <li className="nav-item">
+                <button
+                  type="button"
+                  className="btn btn-login-nav"
+                  data-bs-toggle="modal"
+                  data-bs-target="#loginModal"
+                >
                   Login
                 </button>
               </li>
@@ -116,7 +140,14 @@ function Landing() {
           <div className="modal-content modal-login">
             <div className="modal-header border-0">
               <h2 className="modal-title w-100 text-center">Iniciar Sesión</h2>
-              <button type="button" className="btn-cerrar" data-bs-dismiss="modal">X</button>
+              <button
+                type="button"
+                className="btn-cerrar"
+                data-bs-dismiss="modal"
+                aria-label="Cerrar"
+              >
+                X
+              </button>
             </div>
             <div className="modal-body">
               <form onSubmit={login}>
@@ -147,10 +178,13 @@ function Landing() {
                     onChange={(e) => setPassword(e.target.value)}
                   />
                 </div>
-                <button type="submit" className="btn btn-login btn-ingresar w-100">Ingresar</button>
+
+                <button type="submit" className="btn btn-login btn-ingresar w-100">
+                  Ingresar
+                </button>
 
                 <div className="d-flex justify-content-between mt-3">
-                  <a href="#" className="link-login">¿Olvidaste tu contraseña?</a>
+                  <a href="#loginModal" className="link-login">¿Olvidaste tu contraseña?</a>
                 </div>
               </form>
               {mensaje && <p className="text-danger text-center mt-2">{mensaje}</p>}
@@ -187,17 +221,18 @@ function Landing() {
           style={{ background: 'rgba(24, 24, 31, 0.6)', borderRadius: '8px' }}
         >
           <h2 className="mb-4">Encuéntranos</h2>
+          <h4 className='mb-4'>Project Americas</h4>
           <div
             className="ratio ratio-21x9 mx-auto"
             style={{ maxWidth: '1000px', borderRadius: '8px', overflow: 'hidden' }}
           >
             <iframe
               title="Ubicación del taller"
-              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3976.974443187212!2d-74.093416!3d4.60001!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zNC淡MzYnMDAuMCJOIDc0wrA1NSczNi4zIlc!5e0!3m2!1ses!2sco!4v1700000000000!5m2!1ses!2sco"
+              src="https://www.google.com/maps?q=4.60001,-74.093416+(Project+Am%C3%A9ricas)&hl=es&z=16&output=embed"
               style={{ border: '0' }}
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
-            ></iframe>
+            />
           </div>
         </section>
       </main>
@@ -205,9 +240,14 @@ function Landing() {
   );
 }
 
-
-
 function App() {
+  const location = useLocation();
+  const [movimientos, setMovimientos] = useState([]);
+
+  const registrarMovimiento = (movimiento) => {
+    setMovimientos((prev) => [movimiento, ...prev]);
+  };
+
   useEffect(() => {
     console.log('RUTA:', location.pathname);
   }, [location]);
@@ -220,11 +260,10 @@ function App() {
         path="/Inicio"
         element={
           <ProteccionPaginas rolesPermitidos={['SUPER_ADMIN', 'admin']}>
-            <InicioJefe />
+            <PanelJefe />
           </ProteccionPaginas>
         }
       />
-
       <Route
         path="/Pedidos"
         element={
@@ -233,7 +272,6 @@ function App() {
           </ProteccionPaginas>
         }
       />
-
       <Route
         path="/ProveedoresGestion"
         element={
@@ -242,30 +280,27 @@ function App() {
           </ProteccionPaginas>
         }
       />
-
       <Route
         path="/Inventario"
         element={
           <ProteccionPaginas rolesPermitidos={['ADMINISTRATIVO']}>
-            <Inventario />
+            <Inventario onRegistrarMovimiento={registrarMovimiento} />
           </ProteccionPaginas>
         }
       />
-
-      <Route
-        path="/Movimientos_Inventario"
-        element={
-          <ProteccionPaginas rolesPermitidos={['ADMINISTRATIVO']}>
-            <Movimientos />
-          </ProteccionPaginas>
-        }
-      />
-
       <Route
         path="/GestionClientes"
         element={
           <ProteccionPaginas rolesPermitidos={['AUXILIAR']}>
             <GestionClientes />
+          </ProteccionPaginas>
+        }
+      />
+      <Route
+        path="/Movimientos_Inventario"
+        element={
+          <ProteccionPaginas rolesPermitidos={['ADMINISTRATIVO']}>
+            <Movimientos />
           </ProteccionPaginas>
         }
       />

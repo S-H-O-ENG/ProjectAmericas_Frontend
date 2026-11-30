@@ -1,272 +1,203 @@
+/* ==========================================================
+   PROJECT AMERICAS · Formulario de pedidos
+   Paleta 2: noche  #2B3F5A · #7AB3C9 · #7679B5 · #9993C3 · #C1EDD0
+   ========================================================== */
+
 :root {
-    --oscuro-fondo: #0f0f12;
-    --morado-principal: #5f1ed7;
-    --morado-clarito: #6f42c1;
-    --blanco-suave: #f1f1f4;
-    --gris-texto: #a3a3b8;
+  --pa-celeste: #7AB3C9;
+  --pa-violeta-medio: #7679B5;
+  --pa-menta: #C1EDD0;
+  --pa-lavanda: #9993C3;
+  --pa-noche: #2B3F5A;
+  --pa-noche-profundo: #1d2c42;
+  --pa-texto: #eef4f8;
+  --pa-texto-suave: #b9c9d8;
+  --pa-fuente-titulos: 'Bebas Neue', 'Oswald', sans-serif;
+  --pa-fuente-texto: 'Poppins', system-ui, sans-serif;
 }
 
-body {
-    background-color: #0b0713 !important;
-    color: #ffffff !important;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+/* Fondo de la página: solo cuando existe el formulario */
+body:has(.formulario) {
+  font-family: var(--pa-fuente-texto);
+  color: var(--pa-texto);
+  background:
+    radial-gradient(900px 500px at 90% -10%, rgba(118, 121, 181, 0.45), transparent 70%),
+    radial-gradient(700px 500px at 0% 100%, rgba(122, 179, 201, 0.22), transparent 70%),
+    linear-gradient(180deg, var(--pa-noche) 0%, var(--pa-noche-profundo) 100%);
+  background-attachment: fixed;
+  min-height: 100vh;
 }
 
-.encabezado {
-    background-color: transparent !important;
-    padding: 20px 0;
-    margin-bottom: 40px;
-    border-bottom: 1px solid rgba(111, 54, 255, 0.2);
+.container:has(.formulario) {
+  max-width: 760px;
+  padding: 2.5rem 1rem 3rem;
 }
 
-.dashboard-layout {
-    display: flex;
-    min-height: 100vh;
-}
-
-.dashboard-main {
-    flex-grow: 1;
-    padding-left: 25px;
-    transition: padding 0.35s ease-in-out;
-    width: 100%;
-}
-
-.dashboard-layout:has(.sidebar:hover) .dashboard-main {
-    padding-left: 285px;
-}
-
-.sidebar.offcanvas {
-    width: 65px;
-    background-color: #14141a;
-    border-right: 1px solid rgba(0, 0, 0, .08);
-    padding: 30px 0px;
-    overflow: hidden;
-    position: fixed;
-    top: 0;
-    left: 0;
-    bottom: 0;
-    z-index: 1000;
-    transform: none !important;
-    visibility: visible !important;
-    transition: transform 0.35s ease-in-out !important;
-
-}
-
-.offcanvas-backdrop {
-    display: none !important;
-}
-
-.sidebar.offcanvas:hover {
-    width: 270px;
-    padding: 30px 30px;
-    transform: translateX(0) !important;
-}
-
-.sidebar.offcanvas:not(:hover) .sidebar-logo h2,
-.sidebar.offcanvas:not(:hover) .sidebar-logo p {
-    opacity: 0;
-    pointer-events: none;
-}
-
-.sidebar-logo {
-    text-align: center;
-    margin-bottom: 38px;
-}
-
-.sidebar-logo img {
-    width: 65px;
-}
-
-.sidebar-logo h2 {
-    color: var(--gris-texto);
-    font-size: 38px;
-    font-weight: 700;
-    margin-top: 10px;
-    margin-bottom: 5px;
-    transition: opacity 0.2s ease-in-out;
-
-}
-
-.sidebar-logo p {
-    color: var(--blanco-suave);
-    font-size: 16px;
-    transition: opacity 0.2s ease-in-out;
-}
-
-
-.sidebar-menu {
-
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-}
-
-.sidebar-menu a {
-    text-decoration: none;
-    color: var(--blanco-suave);
-    padding: 14px 28px;
-    border-radius: 15px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    font-weight: 700;
-    transition: .3s;
-    white-space: nowrap;
-}
-
-.sidebar-menu a i {
-    width: 24px;
-    text-align: center;
-    flex-shrink: 0;
-}
-
-.sidebar-menu a:hover {
-    background-color: #7e4add;
-    color: var(--oscuro-fondo);
-}
-
-.card-resumen i {
-    font-size: 2rem;
-    color: var(--gris-texto);
-}
-
-.dashboard-main {
-    flex-grow: 1;
-    padding-left: 100px;
-    transition: padding-left 0.3s ease-in-out;
-    width: 100%;
-}
-
-.topbar {
-    background-color: #14141a;
-    border-radius: 24px;
-    padding: 24px 30px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 30px;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, .06);
-    border-top: 2px solid var(--morado-clarito);
-}
-
-.topbar p {
-    margin: 0;
-    color: var(--blanco-suave);
-}
-
+/* ---------- Tarjeta del formulario ---------- */
 .formulario {
-    background-color: #140f23 !important;
-    border: 1px solid rgba(111, 54, 255, 0.15) !important;
-    border-radius: 8px;
-    padding: 40px;
-    max-width: 700px;
-    margin: 0 auto 50px auto;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+  display: flex;
+  flex-direction: column;
+  gap: 1.3rem;
+  padding: clamp(1.25rem, 4vw, 2.25rem);
+  background: rgba(29, 44, 66, 0.72);
+  border: 1px solid rgba(122, 179, 201, 0.35);
+  border-radius: 16px;
+  box-shadow: 0 16px 50px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
 }
 
-.formulario .rol,
-.formulario .proveedor,
-.formulario .importancia,
-.formulario .pagom {
-    margin-bottom: 35px !important;
-    display: block;
+/* Título opcional: <h2 className="titulo-form">Nuevo pedido</h2> */
+.titulo-form {
+  margin: 0 0 0.25rem;
+  text-align: center;
+  font-family: var(--pa-fuente-titulos);
+  font-weight: 400;
+  font-size: clamp(2rem, 5vw, 2.8rem);
+  letter-spacing: 0.06em;
+  color: #fff;
+}
+.titulo-form::after {
+  content: '';
+  display: block;
+  width: 80px;
+  height: 3px;
+  margin: 0.6rem auto 0;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--pa-celeste), var(--pa-lavanda));
 }
 
-.formulario .input-group {
-    margin-bottom: 35px !important;
-}
-
-.form-control,
-.form-select {
-    background-color: #0b0713 !important;
-    border: 1px solid rgba(111, 54, 255, 0.3) !important;
-    color: #ffffff !important;
-    border-radius: 4px !important;
-    padding: 10px 15px;
-}
-
-.input-group-text {
-    background-color: rgba(111, 54, 255, 0.1) !important;
-    border: 1px solid rgba(111, 54, 255, 0.3) !important;
-    color: var(--blanco-suave);
-    font-weight: 600;
-    font-size: 0.90rem;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-}
-
+/* ---------- Etiquetas ---------- */
 .formulario label,
 .formulario .form-label {
-    color: var(--blanco-suave);
-    font-weight: 600;
-    font-size: 0.90rem;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    margin-bottom: 8px;
-    display: block;
+  margin-bottom: 0.4rem;
+  font-weight: 500;
+  color: var(--pa-texto-suave);
+}
+.formulario .form-label strong {
+  color: var(--pa-menta);
+  font-size: 1.1rem;
 }
 
-.form-control:focus,
-.form-select:focus {
-    border-color: #6f36ff !important;
-    box-shadow: 0 0 10px rgba(111, 54, 255, 0.4) !important;
+/* ---------- Campos de texto y selects ---------- */
+.formulario .form-control,
+.formulario .form-select {
+  color: var(--pa-texto);
+  background-color: rgba(122, 179, 201, 0.10);
+  border: 1px solid rgba(122, 179, 201, 0.40);
+  border-radius: 10px;
+  padding: 0.65rem 0.9rem;
 }
 
-.form-select option {
-    background-color: #140f23 !important;
-    color: #ffffff !important;
+.formulario .form-select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%237AB3C9' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3E%3C/svg%3E");
 }
 
-.form-check-label {
-    color: #ffffff !important;
-    text-transform: none !important;
-    font-weight: 400 !important;
-    font-size: 1rem;
+.formulario .form-select option {
+  color: var(--pa-texto);
+  background: var(--pa-noche-profundo);
 }
 
-.form-check-input {
-    background-color: #0b0713 !important;
-    border: 1px solid #6f36ff !important;
+.formulario .form-control:focus,
+.formulario .form-select:focus {
+  color: #fff;
+  background-color: rgba(122, 179, 201, 0.18);
+  border-color: var(--pa-celeste);
+  box-shadow: 0 0 0 0.2rem rgba(122, 179, 201, 0.25);
 }
 
-.form-check-input:checked {
-    background-color: #6f36ff !important;
-    border-color: #6f36ff !important;
+/* Grupo "Nombres y apellidos" */
+.formulario .input-group-text {
+  color: var(--pa-celeste);
+  font-weight: 500;
+  background: rgba(122, 179, 201, 0.18);
+  border: 1px solid rgba(122, 179, 201, 0.40);
 }
 
-#range4 {
-    margin-bottom: 10px !important;
+/* Autocompletado del navegador: evita el fondo blanco/amarillo */
+.formulario .form-control:-webkit-autofill {
+  -webkit-text-fill-color: var(--pa-texto);
+  -webkit-box-shadow: 0 0 0 1000px #27405c inset;
 }
 
-#rangeValue {
-    background-color: #6f36ff !important;
-    color: #ffffff !important;
-    padding: 3px 10px;
-    border-radius: 4px;
-    font-weight: bold;
-    display: inline-block;
-    margin-bottom: 35px;
-}
+/* ---------- Barra de cantidad ---------- */
+.formulario .form-range { background: transparent; }
 
+.formulario .form-range::-webkit-slider-runnable-track {
+  height: 0.5rem;
+  background: rgba(122, 179, 201, 0.30);
+  border-radius: 999px;
+}
+.formulario .form-range::-webkit-slider-thumb {
+  margin-top: -0.3rem;
+  width: 1.1rem;
+  height: 1.1rem;
+  background: var(--pa-menta);
+  border: 2px solid var(--pa-noche-profundo);
+  box-shadow: 0 0 12px rgba(193, 237, 208, 0.55);
+}
+.formulario .form-range::-moz-range-track {
+  height: 0.5rem;
+  background: rgba(122, 179, 201, 0.30);
+  border-radius: 999px;
+}
+.formulario .form-range::-moz-range-thumb {
+  width: 1.1rem;
+  height: 1.1rem;
+  background: var(--pa-menta);
+  border: 2px solid var(--pa-noche-profundo);
+  box-shadow: 0 0 12px rgba(193, 237, 208, 0.55);
+}
+.formulario .form-range:focus { box-shadow: none; }
+.formulario .form-range:focus::-webkit-slider-thumb { box-shadow: 0 0 0 0.25rem rgba(122, 179, 201, 0.35); }
+
+/* ---------- Importancia (radios) ---------- */
+.formulario .importancia { margin-top: 0.25rem; }
+
+.formulario .form-check-input {
+  background-color: transparent;
+  border: 2px solid var(--pa-celeste);
+}
+.formulario .form-check-input:checked {
+  background-color: var(--pa-celeste);
+  border-color: var(--pa-celeste);
+}
+.formulario .form-check-input:focus {
+  border-color: var(--pa-menta);
+  box-shadow: 0 0 0 0.2rem rgba(122, 179, 201, 0.3);
+}
+.formulario .form-check-label { margin-bottom: 0; color: var(--pa-texto); }
+
+/* ---------- Botón enviar ---------- */
 .btn-enviar {
-    background-color: #6f36ff !important;
-    color: var(--blanco-suave);
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    padding: 12px 30px;
-    border: none !important;
-    border-radius: 4px;
-    cursor: pointer;
-    box-shadow: 0 4px 15px rgba(111, 54, 255, 0.4);
-    transition: 0.3s;
+  margin-top: 0.5rem;
+  padding: 0.85rem 1.5rem;
+  font-family: var(--pa-fuente-texto);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--pa-noche-profundo);   /* texto oscuro: contraste correcto sobre celeste */
+  background: linear-gradient(135deg, var(--pa-celeste), var(--pa-lavanda));
+  border: 0;
+  border-radius: 999px;
+  box-shadow: 0 0 18px rgba(122, 179, 201, 0.4);
+  transition: transform 0.2s, box-shadow 0.2s, opacity 0.2s;
+}
+.btn-enviar:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 0 28px rgba(122, 179, 201, 0.65);
+}
+.btn-enviar:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
-.btn-enviar:hover {
-    background-color: #ffffff !important;
-    color: black;
+/* ---------- Accesibilidad ---------- */
+.btn-enviar:focus-visible {
+  outline: 3px solid var(--pa-menta);
+  outline-offset: 3px;
 }
 
-.logo {
-    width: 100px;
+@media (prefers-reduced-motion: reduce) {
+  .btn-enviar { transition: none; }
 }
