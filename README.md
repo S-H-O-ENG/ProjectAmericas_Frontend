@@ -1,98 +1,89 @@
 <div align="center">
-
-<!-- Si las subiste directamente en la raíz de tu proyecto -->
-<img src="banner.png" alt="Project Americas Banner" width="100%" />
-
-<br>
-
-<img src="logo.png" alt="Project Americas Logo" width="220px" />
-
-# 🌴 PROJECT AMERICAS 🏎️
-### Sistema Integral de Gestión e Inventario Automotriz
-
-[![Estado](https://img.shields.io/badge/ESTADO-EN%20DESARROLLO-ff2a85?style=for-the-badge&logo=git&logoColor=white)](https://github.com/)
-[![Frontend](https://img.shields.io/badge/FRONTEND-REACT-00f0ff?style=for-the-badge&logo=react&logoColor=black)](https://reactjs.org/)
-[![Backend](https://img.shields.io/badge/BACKEND-SPRING%20BOOT-9d4edd?style=for-the-badge&logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
-
-*Un nuevo comienzo para el control total de taller mecánico: precisión operativa bajo la estética neón de Vice City.*
-
----
-
-[Explorar Funcionalidades](#-funcionalidades-principales) • [Arquitectura](#-stack-tecnológico) • [Instalación](#-instalación-y-despliegue) • [El Equipo](#-el-equipo)
-
+  <img src="./assets/project-americas-banner.png" alt="Project Americas — Inventario, clientes y pedidos" width="100%" />
+  <h1>🌴 PROJECT AMERICAS</h1>
+  <p><strong>Inventario · Clientes · Pedidos</strong></p>
+  <p><em>Una nueva identidad. Una nueva etapa. El mismo objetivo: llevar la gestión del taller al siguiente nivel.</em></p>
+  <br />
+  <img src="https://img.shields.io/badge/ESTADO-EN%20DESARROLLO-ff4fd8?style=for-the-badge" alt="Estado: en desarrollo" />
+  <img src="https://img.shields.io/badge/FRONTEND-REACT-61DAFB?style=for-the-badge&logo=react&logoColor=111111" alt="Frontend: React" />
+  <img src="https://img.shields.io/badge/BACKEND-SPRING%20BOOT-6DB33F?style=for-the-badge&logo=springboot&logoColor=white" alt="Backend: Spring Boot" />
 </div>
 
 ---
 
-[Explorar Funcionalidades](#-funcionalidades-principales) • [Arquitectura](#-stack-tecnológico) • [Instalación](#-instalación-y-despliegue) • [El Equipo](#-el-equipo)
+## 🌅 ¿Qué es Project Americas?
 
-</div>
+**Project Americas** es una aplicación web concebida para apoyar la administración de un **taller automovilístico**, reuniendo en un mismo sistema la gestión del inventario, los clientes y los pedidos.
 
-## 🌆 Sobre el Proyecto
+El proyecto nació como **Proyecto Betancur** y hoy comienza una nueva etapa: renovamos su identidad y su enfoque para construir una plataforma con personalidad propia, una experiencia más atractiva y una base preparada para seguir creciendo.
 
-**Project Americas** es un sistema interno diseñado para digitalizar y optimizar la operación diaria de un taller automotriz. Nacido como una reestructuración completa hacia una arquitectura más sólida, el sistema combina una interfaz moderna inspirada en los colores del atardecer y neón de *GTA VI / Project Americas* con un backend robusto para garantizar la integridad de cada movimiento.
+Su estética toma inspiración de los ambientes tropicales, los atardeceres intensos y los neones de la cultura visual asociada a *GTA VI*. La referencia es únicamente estética: **Project Americas es un proyecto independiente**.
 
-> [!NOTE]
-> El proyecto se encuentra actualmente en fase de expansión modular activa, priorizando el núcleo operativo del taller.
+> **DRIVE YOUR BUSINESS.** Gestiona tu taller con una experiencia diferente.
 
----
+## 🚘 Módulos actuales
 
-## 🎬 Vista Previa
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <h3>📦 Inventario</h3>
+      <p>Administración del módulo de inventario del taller.</p>
+      <sub><strong>Responsable:</strong><br />David Santiago Camacho Yate</sub>
+    </td>
+    <td align="center" width="33%">
+      <h3>👥 Gestión de clientes</h3>
+      <p>Administración de la información y gestión de clientes.</p>
+      <sub><strong>Responsable:</strong><br />Santiago Córdoba</sub>
+    </td>
+    <td align="center" width="33%">
+      <h3>🧾 Pedidos</h3>
+      <p>Gestión del módulo de pedidos del sistema.</p>
+      <sub><strong>Responsable:</strong><br />Sebastián Herrera</sub>
+    </td>
+  </tr>
+</table>
+
+<sub>Estos son los módulos contemplados en la etapa actual del proyecto.</sub>
+
+## ⚡ Tecnologías
 
 <div align="center">
-  <!-- 💡 TIP: Graben un video corto de 10 segundos con OBS o Win+G mostrando la animación del auto y el panel, y arrástrenlo directamente al editor de GitHub para generar el enlace -->
-  <p><i>[ Espacio reservado para Demo en Video / GIF de la interfaz ]</i></p>
+  <table>
+    <tr>
+      <td align="center" width="50%">
+        <img src="https://img.shields.io/badge/React-Frontend-61DAFB?style=for-the-badge&logo=react&logoColor=111111" alt="React frontend" />
+        <p>Interfaz de usuario</p>
+      </td>
+      <td align="center" width="50%">
+        <img src="https://img.shields.io/badge/Spring%20Boot-Backend-6DB33F?style=for-the-badge&logo=springboot&logoColor=white" alt="Spring Boot backend" />
+        <p>Lógica y servicios del servidor</p>
+      </td>
+    </tr>
+  </table>
 </div>
 
----
+## 🌐 Acceso
 
-## ⚡ Funcionalidades Principales
+Project Americas está pensado como una **aplicación web**, por lo que el usuario final podrá utilizarlo desde un navegador sin instalar un programa de escritorio.
 
-### 🌐 Portal Público & Acceso Interno
-* **Landing Page Interactiva:** Presentación del taller con animación CSS de vehículo en movimiento y mapa integrado con la ubicación exacta del establecimiento.
-* **Control de Acceso por Roles:** Sistema de autenticación en barra superior (*Supra*) exclusivo para el personal autorizado del taller.
+**Enlace de acceso:** próximamente.
 
-### 📦 Módulo de Pedidos *(Rol: Administrador / Jefe de Taller)*
-* **Creación de Órdenes:** Generación de solicitudes de abastecimiento especificando proveedor, cantidades y nivel de prioridad/importancia.
-* **Panel de Seguimiento:** Vista centralizada del estado de las órdenes (*Pendiente* por defecto) con acciones rápidas para **marcar como recibido** o **cancelar pedido**.
+## 🧑‍💻 Nuestro equipo
 
-### 🚘 Gestión de Clientes y Vehículos
-* **Registro de Ingreso:** Ficha detallada para nuevos clientes que llegan al taller.
-* **Historial Automotriz:** Vinculación directa de los datos del propietario con las especificaciones de su vehículo.
+| Integrante | Responsabilidad |
+|:--|:--|
+| **David Santiago Camacho Yate** | Módulo de inventario |
+| **Santiago Córdoba** | Módulo de gestión de clientes |
+| **Sebastián Herrera** | Módulo de pedidos |
 
-### 🛠️ Gestión de Inventario
-* **Catálogo de Productos:** Control y administración de repuestos, insumos y herramientas.
-* **Trazabilidad de Movimientos:** Registro de entradas y salidas de mercancía para mantener el stock actualizado en tiempo real.
+## 🚧 Estado del proyecto
+
+El proyecto se encuentra en desarrollo y en una etapa de reconstrucción y evolución. Por ahora, el alcance contempla los módulos de inventario, gestión de clientes y pedidos; la documentación se actualizará a medida que avance el trabajo.
 
 ---
 
-## 🗺️ Roadmap (Próximas Integraciones)
-
-- [x] Landing page con geolocalización y animación CSS
-- [x] Módulo de pedidos con control de estados (Administrador)
-- [x] Registro de clientes y vehículos
-- [x] Gestión base de inventario y movimientos
-- [ ] Nuevos roles operativos (Mecánicos / Recepción)
-- [ ] Alertas automáticas de stock crítico
-
----
-
-## 💻 Stack Tecnológico
-
-| Capa | Tecnología | Descripción |
-| :--- | :--- | :--- |
-| **Frontend** | ![React](https://img.shields.io/badge/React-20232A?style=flat-square&logo=react&logoColor=00f0ff) | Interfaz reactiva, diseño estilizado y animaciones CSS. |
-| **Backend** | ![Spring Boot](https://img.shields.io/badge/Spring_Boot-20232A?style=flat-square&logo=spring-boot&logoColor=ff2a85) | API REST, lógica de negocio, seguridad y gestión de roles. |
-
----
-
-## 🚀 Instalación y Despliegue
-
-### Prerrequisitos
-* **Node.js** (v18 o superior)
-* **Java JDK** (v17 o superior) & **Maven**
-
-### 1. Clonar el repositorio
-```bash
-git clone [https://github.com/tu-usuario/project-americas.git](https://github.com/tu-usuario/project-americas.git)
-cd project-americas
+<div align="center">
+  <h3>🌴 PROJECT AMERICAS</h3>
+  <p><strong>BUILD · MANAGE · GROW</strong></p>
+  <sub>Hecho con dedicación por el equipo de Project Americas.</sub>
+</div>
