@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="./assets/project-americas-banner.png" alt="Project Americas — Inventario, clientes y pedidos" width="100%" />
+  <img src="./assets/project-americas-banner.jpeg" alt="Project Americas — Inventario, clientes y pedidos" width="100%" />
   <h1>🌴 PROJECT AMERICAS</h1>
   <p><strong>Inventario · Clientes · Pedidos</strong></p>
   <p><em>Una nueva identidad. Una nueva etapa. El mismo objetivo: llevar la gestión del taller al siguiente nivel.</em></p>
