@@ -1,8 +1,7 @@
 <div align="center">
   <img src="./assets/project-americas-banner.jpeg" alt="Project Americas — Inventario, clientes y pedidos" width="100%" />
-  <h1>🌴 PROJECT AMERICAS</h1>
-  <p><strong>Inventario · Clientes · Pedidos</strong></p>
-  <p><em>Una nueva identidad. Una nueva etapa. El mismo objetivo: llevar la gestión del taller al siguiente nivel.</em></p>
+  <h3><em>Una nueva identidad. Una nueva etapa. El mismo objetivo: llevar la gestión del taller al siguiente nivel.</em></h3>
+   <h1>BIENVENIDOS A PROJECT AMERICAS 🌴 </h1>
   <br />
   <img src="https://img.shields.io/badge/ESTADO-EN%20DESARROLLO-ff4fd8?style=for-the-badge" alt="Estado: en desarrollo" />
   <img src="https://img.shields.io/badge/FRONTEND-REACT-61DAFB?style=for-the-badge&logo=react&logoColor=111111" alt="Frontend: React" />
@@ -72,7 +71,7 @@ Project Americas está pensado como una **aplicación web**, por lo que el usuar
 
 | Integrante | Responsabilidad |
 |:--|:--|
-| **David Santiago Camacho Yate** | Módulo de inventario |
+| **David Camacho** | Módulo de inventario |
 | **Santiago Córdoba** | Módulo de gestión de clientes |
 | **Sebastián Herrera** | Módulo de pedidos |
 
