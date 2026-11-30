@@ -1,12 +1,5 @@
 # Project Americas
 
-<div align="center">
-
-<!-- Cuando tengan su banner o logo, reemplacen estas líneas con: <img src="ruta-de-su-banner.png" alt="Project Americas Banner" width="100%" /> -->
-
-# 🌴 PROJECT AMERICAS 🏎️
-<div align="center">
-
 <!-- Banner Neón -->
 <img src="https://replicate.delivery/xpbh/2N98A6f94x4kG977U0v8R41996N678e865L184T8P7750W6SA/image_0.png" alt="Project Americas Banner" width="100%" />
 
