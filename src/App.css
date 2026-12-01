@@ -1,5 +1,50 @@
-@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Poppins:wght@400;500;600&display=swap');
+@font-face {
+  font-family: 'Pricedown';
+  src: url('/fonts/pricedown/Pricedown Bl.otf') format('opentype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
 
+/* 1. Activa Pricedown como fuente principal en toda la app */
+body {
+  font-family: 'Pricedown', sans-serif !important;
+  letter-spacing: 1.5px;
+}
+
+/* Asegura que títulos, marca, enlaces de navegación y botones usen Pricedown */
+h1, h2, h3, h4, h5, h6,
+.marca,
+.nav-link,
+.btn-login-nav,
+.btn-login,
+.btn-ingresar,
+.banner-taller p,
+nav a, nav button, header a, header button {
+  font-family: 'Pricedown', sans-serif !important;
+  letter-spacing: 1.5px;
+}
+
+/* 2. Devuelve la legibilidad únicamente a tablas de datos, correos, teléfonos e inputs */
+table, .table, td,
+input, select, textarea {
+  font-family: var(--pa-fuente-texto, 'Poppins', system-ui, sans-serif) !important;
+  letter-spacing: normal !important;
+}
+
+/* Si quieres que los encabezados de la tabla (CÉDULA, PROPIETARIO, ACCIONES...) sí mantengan el estilo GTA: */
+th {
+  font-family: 'Pricedown', sans-serif !important;
+  letter-spacing: 1.5px !important;
+}
+
+/* 3. Protege los íconos (lápiz, papelera, teléfono, correo) para que no se conviertan en cuadros */
+[class^="bi-"], [class*=" bi-"],
+[class^="fa-"], [class*=" fa-"],
+i, .icon, .icono {
+  font-family: "bootstrap-icons", "Font Awesome 6 Free", "Font Awesome 5 Free" !important;
+  letter-spacing: normal !important;
+}
 /* ==========================================================
    PROJECT AMERICAS · Landing (index)
    Paleta 1: atardecer de Vice City
