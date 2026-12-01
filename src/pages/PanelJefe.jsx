@@ -20,7 +20,23 @@ function PanelJefe() {
         return rawToken ? rawToken.replace(/^"|"$/g, '').trim() : '';
     }
 
-    // Función para consultar todos los pedidos guardados en PostgreSQL
+    // Extrae y normaliza el estado del pedido aunque venga vacío, null o con distinta capitalización en el DTO
+    const obtenerEstadoPedido = (pedido) => {
+        const estadoRaw = pedido?.estado ?? pedido?.EstadoPedido ?? pedido?.estadoPedido;
+        if (!estadoRaw || String(estadoRaw).trim() === '') {
+            return 'PENDIENTE';
+        }
+        return String(estadoRaw).trim().toUpperCase();
+    };
+
+    // Obtiene el ID numérico del pedido para ordenar y enviar al PATCH
+    const obtenerIdPedido = (pedido, index) => {
+        const rawId = pedido?.idpedido ?? pedido?.id;
+        const parsed = Number(rawId);
+        return Number.isFinite(parsed) ? parsed : index + 1;
+    };
+
+    // Función para consultar todos los pedidos guardados en PostgreSQL y mantenerlos ordenados por ID
     async function consultar() {
         const token = obtenerToken();
 
@@ -30,7 +46,9 @@ function PanelJefe() {
                     Authorization: `Bearer ${token}`
                 }
             });
-            setDatos(Array.isArray(rta.data) ? rta.data : []);
+            const lista = Array.isArray(rta.data) ? [...rta.data] : [];
+            lista.sort((a, b) => obtenerIdPedido(a, 0) - obtenerIdPedido(b, 0));
+            setDatos(lista);
         } catch (error) {
             console.error('Error al obtener pedidos:', error.response?.status || error.message);
             Swal.fire('Error al obtener registros');
@@ -42,9 +60,9 @@ function PanelJefe() {
         consultar();
     }, []);
 
-    // Función para actualizar el estado ('Recibido' o 'Cancelado') de un pedido
+    // Función para actualizar el estado ('RECIBIDO' o 'CANCELADO') de un pedido
     const cambiarestado = async (id, nuevoestado) => {
-        const token = obtenerToken(sessionStorage.getItem('token'));
+        const token = obtenerToken();
 
         try {
             await axios.patch(
@@ -56,18 +74,58 @@ function PanelJefe() {
                     }
                 }
             );
-            consultar();
+            await consultar();
         } catch (error) {
-            console.error('Error al actualizar estado:', error.response?.status || error.message);
-            Swal.fire('Error al actualizar');
+            const status = error.response?.status;
+            const detalle = error.response?.data?.message || error.response?.data || error.message;
+            console.error('Error al actualizar estado:', status, detalle);
+            Swal.fire({
+                icon: 'error',
+                title: 'Error al actualizar',
+                text: status ? `HTTP ${status}: ${typeof detalle === 'string' ? detalle : 'Revisa la consola'}` : error.message
+            });
         }
     };
 
     const obtenerClaseEstado = (estado) => {
-        if (estado === 'Recibido') return 'badge-estado badge-recibido';
-        if (estado === 'Cancelado') return 'badge-estado badge-cancelado';
+        const valor = (estado || 'PENDIENTE').toUpperCase();
+        if (valor === 'RECIBIDO') return 'badge-estado badge-recibido';
+        if (valor === 'CANCELADO') return 'badge-estado badge-cancelado';
         return 'badge-estado badge-pendiente';
     };
+
+    // Estilo directo para garantizar que el botón seleccionado se pinte de color sólido y quede bloqueado sin depender de cascadas CSS
+    const obtenerEstiloBoton = (tipoBoton, esRecibido, esCancelado) => {
+        if (tipoBoton === 'RECIBIDO' && esRecibido) {
+            return {
+                opacity: 1,
+                backgroundColor: '#C1EDD0',
+                borderColor: '#C1EDD0',
+                color: '#1d2c42',
+                cursor: 'not-allowed'
+            };
+        }
+
+        if (tipoBoton === 'CANCELADO' && esCancelado) {
+            return {
+                opacity: 1,
+                backgroundColor: '#EB9998',
+                borderColor: '#EB9998',
+                color: '#1d2c42',
+                cursor: 'not-allowed'
+            };
+        }
+
+        if (esRecibido || esCancelado) {
+            return {
+                opacity: 0.3,
+                cursor: 'not-allowed'
+            };
+        }
+
+        return undefined;
+    };
+
 
     return (
         <>
@@ -88,7 +146,11 @@ function PanelJefe() {
                     </div>
 
                     {datos.map((pedido, index) => {
-                        const pedidoId = pedido.idpedido ?? pedido.id ?? index + 1;
+                        const pedidoId = obtenerIdPedido(pedido, index);
+                        const estadoActual = obtenerEstadoPedido(pedido);
+                        const esRecibido = estadoActual === 'RECIBIDO';
+                        const esCancelado = estadoActual === 'CANCELADO';
+                        const estaBloqueado = esRecibido || esCancelado;
 
                         return (
                             <div className="row align-items-center fila-pedido py-2" key={pedidoId}>
@@ -99,19 +161,21 @@ function PanelJefe() {
                                 <div className="col-2 text-center text-capitalize">{pedido.importancia}</div>
 
                                 <div className="col-3 d-flex align-items-center justify-content-center gap-2">
-                                    <span className={obtenerClaseEstado(pedido.estado)}>{pedido.estado}</span>
+                                    <span className={obtenerClaseEstado(estadoActual)}>{estadoActual}</span>
 
                                     <button
-                                        className="btn btn-outline-success btn-micro"
-                                        onClick={() => cambiarestado(pedidoId, 'Recibido')}
-                                        disabled={pedido.estado === 'Cancelado' || pedido.estado === 'Recibido'}
+                                        className={`btn btn-outline-success btn-micro ${esRecibido ? 'estado-seleccionado-verde' : ''}`}
+                                        style={obtenerEstiloBoton('RECIBIDO', esRecibido, esCancelado)}
+                                        onClick={() => cambiarestado(pedidoId, 'RECIBIDO')}
+                                        disabled={estaBloqueado}
                                     >
                                         Recibido
                                     </button>
                                     <button
-                                        className="btn btn-outline-danger btn-micro"
-                                        onClick={() => cambiarestado(pedidoId, 'Cancelado')}
-                                        disabled={pedido.estado === 'Recibido' || pedido.estado === 'Cancelado'}
+                                        className={`btn btn-outline-danger btn-micro ${esCancelado ? 'estado-seleccionado-rojo' : ''}`}
+                                        style={obtenerEstiloBoton('CANCELADO', esRecibido, esCancelado)}
+                                        onClick={() => cambiarestado(pedidoId, 'CANCELADO')}
+                                        disabled={estaBloqueado}
                                     >
                                         Cancelar
                                     </button>
