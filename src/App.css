@@ -1,0 +1,389 @@
+@font-face {
+  font-family: 'Pricedown';
+  src: url('/fonts/pricedown/Pricedown Bl.otf') format('opentype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* 1. Activa Pricedown como fuente principal en toda la app */
+body {
+  font-family: 'Pricedown', sans-serif !important;
+  letter-spacing: 1.5px;
+}
+
+/* Asegura que títulos, marca, enlaces de navegación y botones usen Pricedown */
+h1, h2, h3, h4, h5, h6,
+.marca,
+.nav-link,
+.btn-login-nav,
+.btn-login,
+.btn-ingresar,
+.banner-taller p,
+nav a, nav button, header a, header button {
+  font-family: 'Pricedown', sans-serif !important;
+  letter-spacing: 1.5px;
+}
+
+/* 2. Devuelve la legibilidad únicamente a tablas de datos, correos, teléfonos e inputs */
+table, .table, td,
+input, select, textarea {
+  font-family: var(--pa-fuente-texto, 'Poppins', system-ui, sans-serif) !important;
+  letter-spacing: normal !important;
+}
+
+/* Si quieres que los encabezados de la tabla (CÉDULA, PROPIETARIO, ACCIONES...) sí mantengan el estilo GTA: */
+th {
+  font-family: 'Pricedown', sans-serif !important;
+  letter-spacing: 1.5px !important;
+}
+
+/* 3. Protege los íconos (lápiz, papelera, teléfono, correo) para que no se conviertan en cuadros */
+[class^="bi-"], [class*=" bi-"],
+[class^="fa-"], [class*=" fa-"],
+i, .icon, .icono {
+  font-family: "bootstrap-icons", "Font Awesome 6 Free", "Font Awesome 5 Free" !important;
+  letter-spacing: normal !important;
+}
+/* ==========================================================
+   PROJECT AMERICAS · Landing (index)
+   Paleta 1: atardecer de Vice City
+   ========================================================== */
+
+:root {
+  /* Paleta 1 */
+  --pa-coral: #EB9998;
+  --pa-indigo: #5D549C;
+  --pa-gris-violeta: #6F70A2;
+  --pa-vino: #7E3A63;
+  --pa-lila: #A373D3;
+
+  /* Paleta 2 (se usa en dashboard, inventario, formularios...) */
+  --pa-celeste: #7AB3C9;
+  --pa-violeta-medio: #7679B5;
+  --pa-menta: #C1EDD0;
+  --pa-lavanda: #9993C3;
+  --pa-noche: #2B3F5A;
+
+  /* Fondos oscuros derivados de la paleta 1 */
+  --pa-fondo: #2b2152;
+  --pa-fondo-2: #3d3170;
+  --pa-texto: #f6eefc;
+  --pa-texto-suave: #e4d9f3;
+
+  --pa-atardecer: linear-gradient(135deg, var(--pa-coral), var(--pa-lila) 55%, var(--pa-indigo));
+  --pa-fuente-titulos: 'Bebas Neue', 'Oswald', sans-serif;
+  --pa-fuente-texto: 'Poppins', system-ui, sans-serif;
+  --pa-radio: 14px;
+}
+
+/* ---------- Base ---------- */
+html { scroll-behavior: smooth; scroll-padding-top: 90px; }
+
+body {
+  margin: 0;
+  font-family: var(--pa-fuente-texto);
+  color: var(--pa-texto);
+  background:
+    radial-gradient(900px 520px at 85% 0%, rgba(126, 58, 99, 0.70), transparent 70%),
+    radial-gradient(800px 520px at 0% 60%, rgba(163, 115, 211, 0.35), transparent 70%),
+    linear-gradient(180deg, #2b2152 0%, #46397f 50%, #5D549C 100%);
+  background-attachment: fixed;
+  min-height: 100vh;
+}
+
+h1, h2, h3 {
+  font-family: var(--pa-fuente-titulos);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  line-height: 1.05;
+}
+
+a:focus-visible, button:focus-visible, .form-control:focus-visible {
+  outline: 3px solid var(--pa-coral);
+  outline-offset: 2px;
+}
+
+/* ---------- Cuadrícula que se ilumina con el mouse ----------
+   Estilo "reveal" de Windows: las líneas aparecen cerca del cursor,
+   la celda exacta se rellena y las vecinas reciben un brillo suave.
+   El JS debe usar el mismo tamaño de celda (56px). */
+.pa-grid-spotlight {
+  --celda: 56px;
+  --gx: -999px; --gy: -999px;   /* posición del mouse */
+  --cx: -999px; --cy: -999px;   /* esquina de la celda bajo el mouse */
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  background:
+    linear-gradient(rgba(235, 153, 152, 0.30), rgba(235, 153, 152, 0.30)) var(--cx) var(--cy) / var(--celda) var(--celda) no-repeat,
+    radial-gradient(260px circle at var(--gx) var(--gy), rgba(163, 115, 211, 0.30), transparent 70%),
+    linear-gradient(rgba(235, 153, 152, 0.55) 1px, transparent 1px) 0 0 / var(--celda) var(--celda),
+    linear-gradient(90deg, rgba(235, 153, 152, 0.55) 1px, transparent 1px) 0 0 / var(--celda) var(--celda);
+  -webkit-mask-image: radial-gradient(240px circle at var(--gx) var(--gy), #000 0%, transparent 100%);
+          mask-image: radial-gradient(240px circle at var(--gx) var(--gy), #000 0%, transparent 100%);
+}
+
+header, .banner-taller, .contenido-principal { position: relative; z-index: 1; }
+@media (hover: none) { .pa-grid-spotlight { display: none; } }
+
+/* ---------- Header ---------- */
+.header-principal {
+  position: sticky;
+  top: 0;
+  z-index: 1030;
+  padding: 0.6rem 0;
+  background: rgba(43, 33, 82, 0.82);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 2px solid transparent;
+  border-image: var(--pa-atardecer) 1;
+}
+
+.container-header { padding-inline: clamp(1rem, 4vw, 3rem); }
+
+.logo-header { height: 46px; width: auto; filter: drop-shadow(0 0 8px rgba(235, 153, 152, 0.5)); border-radius: 10px;}
+
+.marca {
+  font-family: var(--pa-fuente-titulos);
+  font-size: clamp(1.4rem, 3vw, 2rem);
+  letter-spacing: 0.1em;
+  background: var(--pa-atardecer);
+  -webkit-background-clip: text;
+          background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+.navegar .nav-link {
+  color: var(--pa-texto-suave);
+  font-weight: 500;
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  transition: color 0.2s, background-color 0.2s;
+}
+.navegar .nav-link:hover { color: #fff; background: rgba(163, 115, 211, 0.22); }
+
+.btn-login-nav {
+  margin-left: 0.5rem;
+  padding: 0.55rem 1.6rem;
+  font-weight: 600;
+  color: #fff;
+  background: var(--pa-atardecer);
+  border: 0;
+  border-radius: 999px;
+  box-shadow: 0 0 18px rgba(163, 115, 211, 0.45);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.btn-login-nav:hover {
+  color: #fff;
+  transform: translateY(-2px);
+  box-shadow: 0 0 28px rgba(235, 153, 152, 0.6);
+}
+
+.custom-toggler { border: 1px solid var(--pa-lila); }
+.custom-toggler .navbar-toggler-icon {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Cpath stroke='%23EB9998' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2.5' d='M4 7h22M4 15h22M4 23h22'/%3E%3C/svg%3E");
+}
+
+@media (max-width: 991.98px) {
+  .navegar { padding: 1rem 0; }
+  .btn-login-nav { margin: 0.5rem 0 0; }
+}
+
+/* ---------- Banner ---------- */
+.banner-taller {
+  min-height: 78vh;
+  padding: 4rem 1.25rem 5rem;
+  overflow: hidden;
+  background:
+    /* sol */
+    radial-gradient(circle at 50% 62%, var(--pa-coral) 0 11%, rgba(235, 153, 152, 0.0) 11.5%),
+    radial-gradient(circle at 50% 62%, rgba(235, 153, 152, 0.35), transparent 42%),
+    linear-gradient(180deg, var(--pa-fondo) 0%, var(--pa-indigo) 48%, var(--pa-vino) 100%);
+}
+
+/* franjas horizontales sobre el sol */
+.banner-taller::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 62%;
+  width: min(44vw, 420px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  background: repeating-linear-gradient(
+    180deg,
+    transparent 0 14px,
+    var(--pa-vino) 14px 18px
+  );
+  -webkit-mask-image: linear-gradient(180deg, transparent 40%, #000 75%);
+          mask-image: linear-gradient(180deg, transparent 40%, #000 75%);
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+/* horizonte */
+.banner-taller::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 34%;
+  background:
+    linear-gradient(rgba(163, 115, 211, 0.35) 1px, transparent 1px) 0 0 / 100% 38px,
+    linear-gradient(180deg, rgba(21, 15, 38, 0) 0%, var(--pa-fondo) 100%);
+  pointer-events: none;
+}
+
+.banner-taller > * { position: relative; z-index: 2; }
+
+.banner-taller h1 {
+  margin: 1.5rem 0 0.75rem;
+  font-size: clamp(3rem, 9vw, 7rem);
+  letter-spacing: 0.06em;
+  color: #fff;
+  text-shadow: 0 0 24px rgba(235, 153, 152, 0.55), 0 4px 0 var(--pa-vino);
+}
+
+.banner-taller p {
+  max-width: 34rem;
+  font-size: clamp(1rem, 2vw, 1.25rem);
+  color: var(--pa-texto);
+  text-shadow: 0 2px 12px rgba(21, 15, 38, 0.8);
+}
+
+/* Único momento animado de la página: el carro entra una vez */
+  .carro-animado {
+    width: min(90vw, 800px);
+    height: auto;
+    display: block;
+    will-change: transform, opacity;
+    filter: drop-shadow(0 18px 30px rgba(21, 15, 38, 0.7));
+  }
+
+/* ---------- Contenido ---------- */
+.contenido-principal { max-width: 1100px; }
+
+.seccion-contenedor {
+  background: rgba(255, 255, 255, 0.08) !important; /* anula el style inline del JSX */
+  border: 1px solid rgba(235, 153, 152, 0.45);
+  border-radius: var(--pa-radio) !important;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.seccion-contenedor h2 {
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  color: var(--pa-coral);
+  text-shadow: 0 0 18px rgba(235, 153, 152, 0.35);
+}
+
+.seccion-contenedor .text-secondary { color: #f1e9fb !important; }
+
+/* Línea de degradado bajo cada título de sección */
+.seccion-contenedor h2::after {
+  content: '';
+  display: block;
+  width: 72px;
+  height: 3px;
+  margin: 0.7rem auto 0;
+  border-radius: 3px;
+  background: var(--pa-atardecer);
+}
+
+.seccion-contenedor iframe { filter: saturate(0.85) hue-rotate(-12deg) contrast(1.05); }
+
+/* ---------- Modal de login ---------- */
+.modal-backdrop.show { opacity: 0.75; background: var(--pa-fondo); }
+
+.modal-login {
+  color: var(--pa-texto);
+  background: linear-gradient(160deg, var(--pa-fondo-2), var(--pa-fondo));
+  border: 1px solid var(--pa-lila);
+  border-radius: 18px;
+  box-shadow: 0 0 40px rgba(163, 115, 211, 0.35), 0 20px 60px rgba(0, 0, 0, 0.6);
+}
+
+.modal-login .modal-title {
+  font-size: 2.4rem;
+  letter-spacing: 0.08em;
+  color: var(--pa-coral);
+}
+
+.btn-cerrar {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.9rem;
+  width: 2rem;
+  height: 2rem;
+  line-height: 1;
+  font-weight: 600;
+  color: var(--pa-texto-suave);
+  background: transparent;
+  border: 1px solid rgba(163, 115, 211, 0.5);
+  border-radius: 50%;
+  transition: color 0.2s, border-color 0.2s;
+}
+.btn-cerrar:hover { color: #fff; border-color: var(--pa-coral); }
+
+.modal-login .form-label { font-weight: 500; color: var(--pa-texto-suave); }
+
+.modal-login .form-control {
+  color: var(--pa-texto);
+  background: rgba(93, 84, 156, 0.18);
+  border: 1px solid rgba(163, 115, 211, 0.4);
+  border-radius: 10px;
+  padding: 0.7rem 0.9rem;
+}
+.modal-login .form-control::placeholder { color: rgba(203, 191, 224, 0.55); }
+.modal-login .form-control:focus {
+  background: rgba(93, 84, 156, 0.28);
+  border-color: var(--pa-coral);
+  box-shadow: 0 0 0 0.2rem rgba(235, 153, 152, 0.25);
+}
+
+.btn-login,
+.btn-ingresar {
+  padding: 0.75rem 1rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #fff;
+  background: var(--pa-atardecer);
+  border: 0;
+  border-radius: 10px;
+  box-shadow: 0 0 20px rgba(163, 115, 211, 0.4);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.btn-login:hover,
+.btn-ingresar:hover {
+  color: #fff;
+  transform: translateY(-2px);
+  box-shadow: 0 0 30px rgba(235, 153, 152, 0.55);
+}
+
+.link-login { color: var(--pa-lila); text-decoration: none; font-size: 0.9rem; }
+.link-login:hover { color: var(--pa-coral); text-decoration: underline; }
+
+.modal-login .text-danger { color: var(--pa-coral) !important; }
+
+/* ---------- Movimiento reducido ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .carro-animado { animation: none; }
+  .btn-login-nav, .btn-login, .btn-ingresar { transition: none; }
+}
+.carro-animado {
+  animation: prueba-carro 2s ease-in-out infinite alternate !important;
+}
+
+@keyframes prueba-carro {
+  from {
+    transform: translateX(-18px);
+  }
+  to {
+    transform: translateX(18px);
+  }
+}

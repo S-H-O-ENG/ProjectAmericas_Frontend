@@ -1,0 +1,80 @@
+/* ==========================================================
+   PROJECT AMERICAS · Navbar del jefe
+   Paleta 2: noche. Todo va bajo .navbar-jefe para no afectar
+   al navbar de la landing (que comparte las mismas clases base).
+   ========================================================== */
+
+/* .header-principal.navbar-jefe (2 clases) gana a .header-principal de App.css aunque cargue después */
+.header-principal.navbar-jefe {
+  --pa-celeste: #7AB3C9;
+  --pa-violeta-medio: #7679B5;
+  --pa-menta: #C1EDD0;
+  --pa-lavanda: #9993C3;
+  --pa-noche-profundo: #172336;
+
+  /* Variables de Bootstrap: elimina el negro del enlace activo */
+  --bs-navbar-color: #d3e0ea;
+  --bs-navbar-hover-color: #ffffff;
+  --bs-navbar-active-color: var(--pa-menta);
+
+  background: rgba(23, 35, 54, 0.9);
+  border-bottom: 2px solid transparent;
+  border-image: linear-gradient(90deg, var(--pa-celeste), var(--pa-lavanda), var(--pa-violeta-medio)) 1;
+}
+
+/* ---------- Marca ---------- */
+.navbar-jefe .logo-header {
+  filter: drop-shadow(0 0 8px rgba(122, 179, 201, 0.55));
+}
+
+.navbar-jefe .marca {
+  background: linear-gradient(135deg, var(--pa-celeste), var(--pa-lavanda));
+  -webkit-background-clip: text;
+          background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+/* ---------- Enlaces ---------- */
+.navbar-jefe .navegar .nav-link {
+  color: var(--bs-navbar-color);
+  border: 1px solid transparent;
+}
+.navbar-jefe .navegar .nav-link:hover {
+  color: var(--bs-navbar-hover-color);
+  background: rgba(122, 179, 201, 0.16);
+}
+
+/* Página actual (NavLink agrega la clase "active") */
+.navbar-jefe .navegar .navbar-nav .nav-link.active,
+.navbar-jefe .navegar .navbar-nav .nav-link[aria-current='page'] {
+  color: var(--pa-menta);
+  font-weight: 600;
+  background: rgba(193, 237, 208, 0.12);
+  border-color: rgba(193, 237, 208, 0.5);
+}
+
+/* ---------- Botón Cerrar sesión ---------- */
+.navbar-jefe .btn-login-nav {
+  color: var(--pa-noche-profundo);   /* texto oscuro: contraste correcto sobre celeste */
+  font-weight: 600;
+  background: linear-gradient(135deg, var(--pa-celeste), var(--pa-lavanda));
+  box-shadow: 0 0 16px rgba(122, 179, 201, 0.4);
+}
+.navbar-jefe .btn-login-nav:hover {
+  color: var(--pa-noche-profundo);
+  box-shadow: 0 0 26px rgba(122, 179, 201, 0.65);
+}
+
+/* ---------- Botón hamburguesa (móvil) ---------- */
+.navbar-jefe .custom-toggler { border-color: var(--pa-celeste); }
+.navbar-jefe .custom-toggler .navbar-toggler-icon {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Cpath stroke='%237AB3C9' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2.5' d='M4 7h22M4 15h22M4 23h22'/%3E%3C/svg%3E");
+}
+
+/* ---------- Foco visible ---------- */
+.navbar-jefe .nav-link:focus-visible,
+.navbar-jefe .btn-login-nav:focus-visible {
+  outline: 3px solid var(--pa-celeste);
+  outline-offset: 2px;
+}
