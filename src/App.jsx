@@ -10,6 +10,7 @@ import GestionClientes from './pages/GestionClientes.jsx';
 import Movimientos from './pages/Movimientos_Inventario.jsx';
 import ProteccionPaginas from './components/RutasProtegidas.jsx';
 import Inventario from './pages/inventario.jsx';
+import Mecanico from './pages/Mecanico.jsx';
 
 import logo from './assets/ProjectAmericasLogo.jpeg';
 import supra from './assets/supra.png';
@@ -23,6 +24,7 @@ const RUTA_POR_ROL = {
   admin: '/Inicio',
   ADMINISTRATIVO: '/Inventario',
   AUXILIAR: '/GestionClientes',
+  MECANICO: '/Mecanico',
 };
 
 function limpiarModalBootstrap() {
@@ -301,6 +303,14 @@ function App() {
         element={
           <ProteccionPaginas rolesPermitidos={['ADMINISTRATIVO']}>
             <Movimientos />
+          </ProteccionPaginas>
+        }
+      />
+      <Route
+        path="/Mecanico"
+        element={
+          <ProteccionPaginas rolesPermitidos={['MECANICO', 'SUPER_ADMIN', 'admin']}>
+            <Mecanico />
           </ProteccionPaginas>
         }
       />

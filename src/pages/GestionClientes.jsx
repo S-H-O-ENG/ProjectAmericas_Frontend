@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import Swal from 'sweetalert2';
-import logoImg from '../assets/ProjectAmericasLogo.jpeg';
+import logoImg from "../assets/ProjectAmericasLogo.jpeg";
 import supraImg from '../assets/supra.png';
 import { useNavigate } from 'react-router-dom';
 import '../css/Clientes.css';
@@ -10,6 +10,7 @@ import { CerrarSesion } from '../utils/CerrarSesion.js';
 const API_BASE = "http://localhost:8080/api";
 const API_CLIENTES = `${API_BASE}/clientes`;
 const API_VEHICULOS = `${API_BASE}/vehiculos`;
+const API_TAREAS_MECANICO = `${API_BASE}/tareas-mecanico`;
 
 const ICONO_EXITO_SVG = `
     <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -31,12 +32,15 @@ const EstadoInicialForm = {
     placa: '',
     marca: '',
     modelo: '',
-    color: ''
+    color: '',
+    motivo: '',
+    mecanicoId: ''
 };
 
-function GestionClientes({ alSalir }) {
+function GestionClientes() {
     const [clientes, setClientes] = useState([]);
     const [filasTabla, setFilasTabla] = useState([]);
+    const [mecanicosDisponibles, setMecanicosDisponibles] = useState([]);
     const [formData, setFormData] = useState(EstadoInicialForm);
     const [mostrarModal, setMostrarModal] = useState(false);
     const [clienteExistenteBloqueado, setClienteExistenteBloqueado] = useState(null);
@@ -46,6 +50,15 @@ function GestionClientes({ alSalir }) {
     const obtenerConfigAuth = () => {
         const token = sessionStorage.getItem('token');
         return token ? { headers: { Authorization: `Bearer ${token}` } } : {};
+    };
+
+    const obtenerMecanicosDisponibles = async () => {
+        try {
+            const resp = await axios.get(`${API_TAREAS_MECANICO}/mecanicos-disponibles`, obtenerConfigAuth());
+            setMecanicosDisponibles(Array.isArray(resp.data) ? resp.data : []);
+        } catch (error) {
+            console.error("Error al cargar mecánicos disponibles:", error);
+        }
     };
 
     const obtenerDatos = async () => {
@@ -75,6 +88,7 @@ function GestionClientes({ alSalir }) {
 
     useEffect(() => {
         obtenerDatos();
+        obtenerMecanicosDisponibles();
     }, []);
 
     const handleChange = (e) => {
@@ -110,6 +124,7 @@ function GestionClientes({ alSalir }) {
     const abrirNuevoRegistro = () => {
         setFormData(EstadoInicialForm);
         setClienteExistenteBloqueado(null);
+        obtenerMecanicosDisponibles();
         setMostrarModal(true);
     };
 
@@ -127,9 +142,12 @@ function GestionClientes({ alSalir }) {
             placa: vehiculoAsociado ? vehiculoAsociado.placa || '' : '',
             marca: vehiculoAsociado ? vehiculoAsociado.marca || '' : '',
             modelo: vehiculoAsociado ? vehiculoAsociado.modelo || '' : '',
-            color: vehiculoAsociado ? vehiculoAsociado.color || '' : ''
+            color: vehiculoAsociado ? vehiculoAsociado.color || '' : '',
+            motivo: '',
+            mecanicoId: ''
         });
         setClienteExistenteBloqueado(null);
+        obtenerMecanicosDisponibles();
         setMostrarModal(true);
     };
 
@@ -159,9 +177,20 @@ function GestionClientes({ alSalir }) {
             return;
         }
 
+        const tieneMotivo = formData.motivo && formData.motivo.trim() !== '';
+        const tieneMecanico = formData.mecanicoId !== '' && formData.mecanicoId !== null;
+
+        if ((tieneMotivo && !tieneMecanico) || (!tieneMotivo && tieneMecanico)) {
+            Swal.fire(
+                "Atención",
+                "Para asignar una tarea debes indicar tanto el motivo de ingreso como el mecánico disponible.",
+                "warning"
+            );
+            return;
+        }
+
         setCarga(true);
 
-        // Solo datos del cliente (sin placa) para que ClientesServiceImpl no cree el vehículo duplicado
         const payloadCliente = {
             cedula: formData.cedula,
             nombre: formData.nombre,
@@ -181,6 +210,7 @@ function GestionClientes({ alSalir }) {
 
         try {
             const config = obtenerConfigAuth();
+            let vehiculoObjetivoId = formData.vehiculoId;
 
             if (formData.id === null) {
                 let clienteIdObjetivo = clienteExistenteBloqueado?.id || null;
@@ -190,14 +220,25 @@ function GestionClientes({ alSalir }) {
                     clienteIdObjetivo = respCliente.data?.id;
                 }
 
-                await axios.post(API_VEHICULOS, {
+                const respVehiculo = await axios.post(API_VEHICULOS, {
                     ...payloadVehiculo,
                     clienteId: clienteIdObjetivo
                 }, config);
+                vehiculoObjetivoId = respVehiculo.data?.id;
+
+                if (tieneMotivo && tieneMecanico && vehiculoObjetivoId) {
+                    await axios.post(API_TAREAS_MECANICO, {
+                        vehiculoId: vehiculoObjetivoId,
+                        mecanicoId: Number(formData.mecanicoId),
+                        motivo: formData.motivo.trim()
+                    }, config);
+                }
 
                 Swal.fire({
                     title: "Registro Guardado",
-                    text: "Cliente y vehículo registrados correctamente.",
+                    text: tieneMotivo && tieneMecanico
+                        ? "Registro guardado y tarea asignada al mecánico en estado PENDIENTE."
+                        : "Cliente y vehículo registrados correctamente.",
                     iconHtml: ICONO_EXITO_SVG
                 });
             } else {
@@ -210,9 +251,19 @@ function GestionClientes({ alSalir }) {
                     }, config);
                 }
 
+                if (tieneMotivo && tieneMecanico && vehiculoObjetivoId) {
+                    await axios.post(API_TAREAS_MECANICO, {
+                        vehiculoId: vehiculoObjetivoId,
+                        mecanicoId: Number(formData.mecanicoId),
+                        motivo: formData.motivo.trim()
+                    }, config);
+                }
+
                 Swal.fire({
                     title: "Registro Actualizado",
-                    text: "Datos actualizados correctamente.",
+                    text: tieneMotivo && tieneMecanico
+                        ? "Datos actualizados y nueva tarea asignada en estado PENDIENTE."
+                        : "Datos actualizados correctamente.",
                     iconHtml: ICONO_EXITO_SVG
                 });
             }
@@ -282,7 +333,7 @@ function GestionClientes({ alSalir }) {
                 <div className="sidebar-logo">
                     <img src={logoImg} alt="Logo Taller" />
                     <div className="sidebar-brand-text">
-                        <h2>Project Americas</h2>
+                        <h2>Taller De Betancourt</h2>
                         <p>Gestión de Clientes</p>
                     </div>
                 </div>
@@ -512,7 +563,42 @@ function GestionClientes({ alSalir }) {
                                                 </div>
                                             </div>
 
-                                            <div className="row mt-3">
+                                            <div className="row">
+                                                <div className="col-12 mb-3">
+                                                    <div className="seccion-titulo-modal">Asignación de tarea a mecánico</div>
+                                                    <div className="row">
+                                                        <div className="col-md-6 mb-3">
+                                                            <label className="form-label text-white-50">Mecánico disponible:</label>
+                                                            <select
+                                                                id="mecanicoId"
+                                                                className="form-select"
+                                                                value={formData.mecanicoId}
+                                                                onChange={handleChange}
+                                                            >
+                                                                <option value="">Seleccione un mecánico...</option>
+                                                                {mecanicosDisponibles.map((mec) => (
+                                                                    <option key={mec.idusuario} value={mec.idusuario}>
+                                                                        {mec.nombre} {mec.apellido || ''} ({mec.correo})
+                                                                    </option>
+                                                                ))}
+                                                            </select>
+                                                        </div>
+                                                        <div className="col-md-6 mb-3">
+                                                            <label className="form-label text-white-50">Motivo de ingreso / problema:</label>
+                                                            <input
+                                                                type="text"
+                                                                id="motivo"
+                                                                className="form-control"
+                                                                placeholder="Ej: Ruido en suspensión, cambio de aceite..."
+                                                                value={formData.motivo}
+                                                                onChange={handleChange}
+                                                            />
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <div className="row mt-2">
                                                 <div className="col-12">
                                                     <button type="submit" className="btn btn-taller w-100 py-2" disabled={carga}>
                                                         {carga
