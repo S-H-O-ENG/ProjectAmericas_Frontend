@@ -3,17 +3,13 @@ import axios from "axios";
 import NavbarInventario from "../components/NavbarInventario";
 import "../css/Movimientos.css";
 
-const MOVIMIENTOS_API_URL = "http://localhost:8080/api/v1/movimientos";
+const MOVIMIENTOS_API_URL = "http://localhost:8080/api/v1/productos";
 
 const getAuthHeaders = () => {
-  const token = localStorage.getItem("token"); // Cambia "token" si tu login usa otra clave
+  const token = localStorage.getItem("token");
   return token ? { Authorization: `Bearer ${token}` } : {};
 };
 
-/**
- * Normaliza un registro proveniente del backend (MovimientosResponseDTO)
- * o un objeto armado en frontend al formato esperado por el dashboard.
- */
 function normalizarMovimiento(raw, index = 0) {
   const fechaRaw = raw.fecha || raw.fechaRegistro || new Date().toISOString();
   const fechaObj = new Date(fechaRaw);
@@ -68,15 +64,6 @@ function normalizarMovimiento(raw, index = 0) {
   };
 }
 
-/**
- * Regla de negocio al registrar acciones desde Productos:
- * - Agregar producto: tipo "Entrada" (si cantidad > 0) o "Ajuste" (si cantidad = 0)
- * - Modificar producto:
- *     - Si sube la cantidad -> tipo "Entrada", cantidad = diferencia
- *     - Si baja la cantidad -> tipo "Salida", cantidad = Math.abs(diferencia)
- *     - Si solo cambian datos sin variar cantidad -> tipo "Ajuste", cantidad = 0
- * - Borrar producto: si tenía stock > 0 -> tipo "Salida", cantidad = stockAnterior
- */
 export function construirMovimientoPorAccionProducto({
   accion, // "AGREGAR" | "MODIFICAR" | "BORRAR"
   productoActual,
@@ -91,15 +78,16 @@ export function construirMovimientoPorAccionProducto({
   const idGenerado = `MOV-${Date.now().toString().slice(-5)}`;
 
   if (accion === "AGREGAR") {
-    const cant = Number(productoActual.cantidad ?? 0);
+    const cant = Number(productoActual?.cantidad ?? 0);
     return {
       id: idGenerado,
       fechaEstipulada,
       fechaRegistro,
       tipo: cant > 0 ? "Entrada" : "Ajuste",
       motivo: "Registro de nuevo producto",
-      productoId: productoActual.id,
-      productoNombre: productoActual.nombre ?? productoActual.Lproducto,
+      productoId: productoActual?.id ?? "—",
+      productoNombre:
+        productoActual?.nombre ?? productoActual?.Lproducto ?? "Producto",
       cantidad: cant,
       responsable,
       estado: "Activo",
@@ -108,7 +96,7 @@ export function construirMovimientoPorAccionProducto({
   }
 
   if (accion === "MODIFICAR") {
-    const cantNueva = Number(productoActual.cantidad ?? 0);
+    const cantNueva = Number(productoActual?.cantidad ?? 0);
     const cantPrevia = Number(productoAnterior?.cantidad ?? 0);
     const diferencia = cantNueva - cantPrevia;
 
@@ -132,8 +120,12 @@ export function construirMovimientoPorAccionProducto({
       fechaRegistro,
       tipo,
       motivo,
-      productoId: productoActual.id,
-      productoNombre: productoActual.nombre ?? productoActual.Lproducto,
+      productoId: productoActual?.id ?? productoAnterior?.id ?? "—",
+      productoNombre:
+        productoActual?.nombre ??
+        productoActual?.Lproducto ??
+        productoAnterior?.nombre ??
+        "Producto",
       cantidad: cantidadMov,
       responsable,
       estado: "Activo",
@@ -150,17 +142,64 @@ export function construirMovimientoPorAccionProducto({
     fechaRegistro,
     tipo: cantEliminada > 0 ? "Salida" : "Ajuste",
     motivo: "Eliminación de producto",
-    productoId: productoActual?.id ?? productoAnterior?.id,
+    productoId: productoActual?.id ?? productoAnterior?.id ?? "—",
     productoNombre:
       productoActual?.nombre ??
       productoActual?.Lproducto ??
       productoAnterior?.nombre ??
-      productoAnterior?.Lproducto,
+      productoAnterior?.Lproducto ??
+      "Producto",
     cantidad: cantEliminada,
     responsable,
     estado: "Activo",
     observaciones: `Producto eliminado del inventario (unidades retiradas: ${cantEliminada}).`
   };
+}
+
+export async function registrarMovimientoEnApi(movimiento) {
+  const payload = {
+    fechaEstipulada: movimiento.fechaEstipulada,
+    tipo: String(movimiento.tipo || "AJUSTE").toUpperCase(),
+    motivo: movimiento.motivo,
+    productoId: Number(movimiento.productoId) || null,
+    productoNombre: movimiento.productoNombre,
+    cantidad: Number(movimiento.cantidad) || 0,
+    responsable: movimiento.responsable || "Administrador",
+    estado: movimiento.estado || "Activo",
+    observaciones: movimiento.observaciones || ""
+  };
+
+  const resp = await axios.post(MOVIMIENTOS_API_URL, payload, {
+    headers: getAuthHeaders()
+  });
+
+  if (typeof window !== "undefined" && window.__refrescarMovimientosInventario) {
+    await window.__refrescarMovimientosInventario();
+  }
+
+  return normalizarMovimiento(resp.data);
+}
+
+export async function registrarMovimientoDesdeProducto({
+  accion,
+  productoActual,
+  productoAnterior = null,
+  responsable = "Administrador",
+  fechaEstipulada
+}) {
+  const movimiento = construirMovimientoPorAccionProducto({
+    accion,
+    productoActual,
+    productoAnterior,
+    responsable,
+    fechaEstipulada
+  });
+
+  if (typeof window !== "undefined" && window.__registrarMovimientoInventario) {
+    return await window.__registrarMovimientoInventario(movimiento);
+  }
+
+  return await registrarMovimientoEnApi(movimiento);
 }
 
 export default function Movimientos({
@@ -172,18 +211,14 @@ export default function Movimientos({
   const [movimientosApi, setMovimientosApi] = useState([]);
   const [cargando, setCargando] = useState(false);
 
-  // Filtros
   const [fechaInicial, setFechaInicial] = useState("");
   const [fechaFinal, setFechaFinal] = useState("");
   const [tipoFiltro, setTipoFiltro] = useState("Todos");
   const [productoFiltro, setProductoFiltro] = useState("");
 
-  // Paginación
   const [paginaActual, setPaginaActual] = useState(1);
   const itemsPorPagina = 6;
 
-  // Modales y notificaciones
-  const [movimientoSeleccionado, setMovimientoSeleccionado] = useState(null);
   const [modalReporteAbierto, setModalReporteAbierto] = useState(false);
   const [mensajeSistema, setMensajeSistema] = useState(null);
 
@@ -206,7 +241,6 @@ export default function Movimientos({
     consultarMovimientos();
   }, [consultarMovimientos]);
 
-  // Combina registros de la API y cualquier movimiento local pasado por props
   const movimientos = useMemo(() => {
     const combinados = [
       ...movimientosApi,
@@ -224,7 +258,6 @@ export default function Movimientos({
     });
   }, [movimientosApi, movimientosProp]);
 
-  // Validación fecha inicial <= fecha final
   const errorRangoFechas = useMemo(() => {
     if (fechaInicial && fechaFinal && fechaInicial > fechaFinal) {
       return "La fecha inicial no puede ser mayor a la fecha final.";
@@ -232,7 +265,6 @@ export default function Movimientos({
     return "";
   }, [fechaInicial, fechaFinal]);
 
-  // Filtrado acumulativo + orden del más reciente al más antiguo por fecha estipulada
   const movimientosFiltrados = useMemo(() => {
     if (errorRangoFechas) return [];
 
@@ -270,7 +302,6 @@ export default function Movimientos({
     errorRangoFechas
   ]);
 
-  // Totales excluyendo "Anulado"
   const resumen = useMemo(() => {
     let totalEntradas = 0;
     let totalSalidas = 0;
@@ -306,14 +337,6 @@ export default function Movimientos({
     setMensajeSistema(null);
   };
 
-  const handleDescargarPdfIndividual = (mov) => {
-    const nombreArchivo = `Movimiento_${mov.id}_${mov.fechaEstipulada}.pdf`;
-    setMensajeSistema({
-      tipo: "ok",
-      texto: `Comprobante listo para descarga (solo lectura): ${nombreArchivo}`
-    });
-  };
-
   const handleGenerarReporteConsolidado = (e) => {
     e.preventDefault();
     if (!fechaInicial || !fechaFinal) {
@@ -347,12 +370,14 @@ export default function Movimientos({
 
   if (typeof window !== "undefined") {
     window.__refrescarMovimientosInventario = consultarMovimientos;
-    if (onRegistrarMovimiento) {
-      window.__registrarMovimientoInventario = (mov) => {
-        onRegistrarMovimiento(mov);
-        consultarMovimientos();
-      };
-    }
+    window.__registrarMovimientoInventario = async (mov) => {
+      if (onRegistrarMovimiento) {
+        await onRegistrarMovimiento(mov);
+      } else {
+        await registrarMovimientoEnApi(mov);
+      }
+      await consultarMovimientos();
+    };
   }
 
   return (
@@ -363,42 +388,42 @@ export default function Movimientos({
         alSalir={alSalir}
       />
 
-      <main className="mov-contenido flex-grow-1">
-        {/* Encabezado y KPIs */}
+      <main className="mov-page-wrapper flex-grow-1">
+        {/* 1. Los 3 cuadros superiores */}
         <section className="mov-kpi-grid">
-          <div className="mov-card mov-kpi-card">
+          <div className="mov-neon-card mov-kpi-card">
             <div className="mov-kpi-icon">⇄</div>
-            <div>
+            <div className="mov-kpi-info">
               <div className="mov-kpi-value">{resumen.totalRegistros}</div>
               <div className="mov-kpi-label">Movimientos registrados</div>
             </div>
           </div>
 
-          <div className="mov-card mov-kpi-card">
-            <div className="mov-kpi-icon">+</div>
-            <div>
+          <div className="mov-neon-card mov-kpi-card">
+            <div className="mov-kpi-icon mov-kpi-plus">+</div>
+            <div className="mov-kpi-info">
               <div className="mov-kpi-value">{resumen.totalEntradas}</div>
               <div className="mov-kpi-label">Unidades entradas (válidas)</div>
             </div>
           </div>
 
-          <div className="mov-card mov-kpi-card">
-            <div className="mov-kpi-icon">-</div>
-            <div>
+          <div className="mov-neon-card mov-kpi-card">
+            <div className="mov-kpi-icon mov-kpi-minus">-</div>
+            <div className="mov-kpi-info">
               <div className="mov-kpi-value">{resumen.totalSalidas}</div>
               <div className="mov-kpi-label">Unidades salidas (válidas)</div>
             </div>
           </div>
         </section>
 
-        {/* Panel de título, filtros y reporte PDF */}
-        <section className="mov-card mov-panel">
-          <div className="mov-panel-header">
-            <h1>Movimientos</h1>
-            <div className="d-flex gap-2">
+        {/* 2. Cuadro de búsqueda y filtros */}
+        <section className="mov-neon-card mov-filter-box">
+          <div className="mov-filter-header">
+            <h1 className="mov-title">Movimientos</h1>
+            <div className="mov-header-actions">
               <button
                 type="button"
-                className="mov-btn-secondary"
+                className="mov-btn"
                 onClick={consultarMovimientos}
                 disabled={cargando}
               >
@@ -406,7 +431,7 @@ export default function Movimientos({
               </button>
               <button
                 type="button"
-                className="mov-btn-primary"
+                className="mov-btn mov-btn-primary"
                 onClick={() => setModalReporteAbierto(true)}
               >
                 + Reporte PDF
@@ -414,7 +439,7 @@ export default function Movimientos({
             </div>
           </div>
 
-          <div className="mov-filters-bar">
+          <div className="mov-filter-controls">
             <div className="mov-field">
               <label>Fecha inicial (estipulada)</label>
               <input
@@ -470,7 +495,7 @@ export default function Movimientos({
 
             <button
               type="button"
-              className="mov-btn-secondary"
+              className="mov-btn mov-btn-clear"
               onClick={handleLimpiarFiltros}
             >
               Limpiar filtros
@@ -491,90 +516,62 @@ export default function Movimientos({
           )}
         </section>
 
-        {/* Tabla de movimientos */}
-        <section className="mov-table-wrapper">
-          <table className="mov-table">
-            <thead>
-              <tr>
-                <th>ID</th>
-                <th>Fecha Estipulada</th>
-                <th>Tipo</th>
-                <th>Motivo</th>
-                <th>Producto</th>
-                <th>Cantidad</th>
-                <th>Responsable</th>
-                <th>Estado</th>
-                <th>Acciones</th>
-              </tr>
-            </thead>
-            <tbody>
-              {movimientosPaginados.length === 0 ? (
+        {/* 3. Tabla: ID, Fecha Estipulada, Tipo, Motivo, Producto, Cantidad */}
+        <section className="mov-neon-card mov-filter-box">
+          <div className="mov-table-wrapper">
+            <table className="mov-table" id="tablaMovimientos">
+              <thead>
                 <tr>
-                  <td colSpan="9" className="mov-empty-row">
-                    {errorRangoFechas
-                      ? errorRangoFechas
-                      : cargando
-                      ? "Cargando movimientos..."
-                      : movimientos.length === 0
-                      ? "Aún no hay movimientos registrados. Agrega, modifica o elimina un producto para registrar movimientos."
-                      : "No se encontraron movimientos para los criterios seleccionados."}
-                  </td>
+                  <th>ID</th>
+                  <th>Fecha Estipulada</th>
+                  <th>Tipo</th>
+                  <th>Motivo</th>
+                  <th>Producto</th>
+                  <th>Cantidad</th>
                 </tr>
-              ) : (
-                movimientosPaginados.map((mov) => (
-                  <tr
-                    key={mov.id}
-                    className={mov.estado === "Anulado" ? "mov-row-anulado" : ""}
-                  >
-                    <td>{mov.id}</td>
-                    <td>{mov.fechaEstipulada}</td>
-                    <td>
-                      <span
-                        className={`mov-type-tag mov-type-${String(
-                          mov.tipo || ""
-                        ).toLowerCase()}`}
-                      >
-                        {mov.tipo}
-                      </span>
-                    </td>
-                    <td>{mov.motivo}</td>
-                    <td>{mov.productoNombre}</td>
-                    <td>{mov.cantidad}</td>
-                    <td>{mov.responsable}</td>
-                    <td>
-                      <span
-                        className={`mov-badge ${
-                          mov.estado === "Anulado"
-                            ? "mov-badge-anulado"
-                            : "mov-badge-activo"
-                        }`}
-                      >
-                        {mov.estado}
-                      </span>
-                    </td>
-                    <td className="mov-actions">
-                      <button
-                        type="button"
-                        className="mov-icon-btn mov-btn-view"
-                        title="Ver detalle"
-                        onClick={() => setMovimientoSeleccionado(mov)}
-                      >
-                        Ver
-                      </button>
-                      <button
-                        type="button"
-                        className="mov-icon-btn mov-btn-pdf"
-                        title="Descargar comprobante PDF"
-                        onClick={() => handleDescargarPdfIndividual(mov)}
-                      >
-                        PDF
-                      </button>
+              </thead>
+              <tbody>
+                {movimientosPaginados.length === 0 ? (
+                  <tr>
+                    <td colSpan="6" className="mov-empty-state">
+                      {errorRangoFechas
+                        ? errorRangoFechas
+                        : cargando
+                        ? "Cargando movimientos..."
+                        : movimientos.length === 0
+                        ? "Aún no hay movimientos registrados. Agrega, modifica o elimina un producto para registrar movimientos."
+                        : "No se encontraron movimientos para los criterios seleccionados."}
                     </td>
                   </tr>
-                ))
-              )}
-            </tbody>
-          </table>
+                ) : (
+                  movimientosPaginados.map((mov) => {
+                    const tipoLower = String(mov.tipo || "").toLowerCase();
+                    const badgeClass =
+                      tipoLower === "entrada"
+                        ? "mov-badge-entrada"
+                        : tipoLower === "salida"
+                        ? "mov-badge-salida"
+                        : "mov-badge-ajuste";
+
+                    return (
+                      <tr key={mov.id}>
+                        <td>{mov.id}</td>
+                        <td>{mov.fechaEstipulada}</td>
+                        <td>
+                          <span className={`mov-badge ${badgeClass}`}>
+                            {mov.tipo}
+                          </span>
+                        </td>
+                        <td>{mov.motivo}</td>
+                        <td>{mov.productoNombre}</td>
+                        <td className="mov-col-cantidad">{mov.cantidad}</td>
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
+            </table>
+          </div>
 
           {movimientosFiltrados.length > 0 && (
             <div className="mov-pagination">
@@ -584,6 +581,7 @@ export default function Movimientos({
               <div className="mov-pagination-btns">
                 <button
                   type="button"
+                  className="mov-btn"
                   disabled={paginaActual === 1}
                   onClick={() => setPaginaActual((p) => p - 1)}
                 >
@@ -591,6 +589,7 @@ export default function Movimientos({
                 </button>
                 <button
                   type="button"
+                  className="mov-btn"
                   disabled={paginaActual === totalPaginas}
                   onClick={() => setPaginaActual((p) => p + 1)}
                 >
@@ -601,97 +600,6 @@ export default function Movimientos({
           )}
         </section>
 
-        {/* Modal Detalle Movimiento Individual */}
-        {movimientoSeleccionado && (
-          <div
-            className="mov-modal-overlay"
-            onClick={() => setMovimientoSeleccionado(null)}
-          >
-            <div
-              className="mov-card mov-modal"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="mov-modal-header">
-                <h3>Detalle {movimientoSeleccionado.id}</h3>
-                <button
-                  type="button"
-                  className="mov-close-btn"
-                  onClick={() => setMovimientoSeleccionado(null)}
-                >
-                  ✕
-                </button>
-              </div>
-
-              {movimientoSeleccionado.estado === "Anulado" && (
-                <div className="mov-alert mov-alert-error">
-                  ANULADO — No suma ni resta en los totales.
-                </div>
-              )}
-
-              <div className="mov-detail-grid">
-                <div>
-                  <span className="mov-detail-label">Fecha estipulada</span>
-                  <p>{movimientoSeleccionado.fechaEstipulada}</p>
-                </div>
-                <div>
-                  <span className="mov-detail-label">Fecha registro</span>
-                  <p>{movimientoSeleccionado.fechaRegistro}</p>
-                </div>
-                <div>
-                  <span className="mov-detail-label">Tipo</span>
-                  <p>{movimientoSeleccionado.tipo}</p>
-                </div>
-                <div>
-                  <span className="mov-detail-label">Motivo</span>
-                  <p>{movimientoSeleccionado.motivo}</p>
-                </div>
-                <div>
-                  <span className="mov-detail-label">Producto</span>
-                  <p>
-                    {movimientoSeleccionado.productoId} -{" "}
-                    {movimientoSeleccionado.productoNombre}
-                  </p>
-                </div>
-                <div>
-                  <span className="mov-detail-label">Cantidad</span>
-                  <p>{movimientoSeleccionado.cantidad}</p>
-                </div>
-                <div>
-                  <span className="mov-detail-label">Responsable</span>
-                  <p>{movimientoSeleccionado.responsable}</p>
-                </div>
-                <div>
-                  <span className="mov-detail-label">Estado</span>
-                  <p>{movimientoSeleccionado.estado}</p>
-                </div>
-                <div className="mov-detail-full">
-                  <span className="mov-detail-label">Observaciones</span>
-                  <p>{movimientoSeleccionado.observaciones || "—"}</p>
-                </div>
-              </div>
-
-              <div className="mov-modal-footer">
-                <button
-                  type="button"
-                  className="mov-btn-secondary"
-                  onClick={() => setMovimientoSeleccionado(null)}
-                >
-                  Cerrar
-                </button>
-                <button
-                  type="button"
-                  className="mov-btn-primary"
-                  onClick={() =>
-                    handleDescargarPdfIndividual(movimientoSeleccionado)
-                  }
-                >
-                  Descargar PDF
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-
         {/* Modal Reporte Consolidado PDF */}
         {modalReporteAbierto && (
           <div
@@ -699,14 +607,14 @@ export default function Movimientos({
             onClick={() => setModalReporteAbierto(false)}
           >
             <div
-              className="mov-card mov-modal"
+              className="mov-neon-card mov-modal"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="mov-modal-header">
-                <h3>Reporte Consolidado PDF</h3>
+                <h3 className="mov-title">Reporte Consolidado PDF</h3>
                 <button
                   type="button"
-                  className="mov-close-btn"
+                  className="mov-btn"
                   onClick={() => setModalReporteAbierto(false)}
                 >
                   ✕
@@ -714,8 +622,8 @@ export default function Movimientos({
               </div>
 
               <form onSubmit={handleGenerarReporteConsolidado}>
-                <div className="mov-modal-form-grid">
-                  <div className="mov-field">
+                <div className="mov-filter-controls">
+                  <div className="mov-field mov-field-grow">
                     <label>Fecha inicial *</label>
                     <input
                       type="date"
@@ -724,7 +632,7 @@ export default function Movimientos({
                       required
                     />
                   </div>
-                  <div className="mov-field">
+                  <div className="mov-field mov-field-grow">
                     <label>Fecha final *</label>
                     <input
                       type="date"
@@ -760,14 +668,14 @@ export default function Movimientos({
                 <div className="mov-modal-footer">
                   <button
                     type="button"
-                    className="mov-btn-secondary"
+                    className="mov-btn"
                     onClick={() => setModalReporteAbierto(false)}
                   >
                     Cancelar
                   </button>
                   <button
                     type="submit"
-                    className="mov-btn-primary"
+                    className="mov-btn mov-btn-primary"
                     disabled={
                       !!errorRangoFechas ||
                       !fechaInicial ||
