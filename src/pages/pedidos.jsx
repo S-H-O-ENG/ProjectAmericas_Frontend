@@ -23,7 +23,7 @@ function Pedidos() {
         cantidad: 1,
         importancia: '',
         metodopago: '',
-        estado: 'Pendiente'
+        estado: 'PENDIENTE'
     });
     //cons = constante, datos = nombre que le damos a la constante, setDatos = es la manera de modificar datos, osea si ponemos datos = 1, no va a funcionar,setDatos es la unnica autorizada a modificar el campo, mas abajo estan todos los campos que se van a recibir, nombre apellido repuesto etc, y de ultimas el estado en pendiente, siempre nace en pendiennte pq un pedido recien hecho siempre es un pedido pendiente
 
@@ -66,7 +66,7 @@ function Pedidos() {
         const payload = {
             ...datos,
             cantidad: Number(datos.cantidad),
-            estado: 'Pendiente'
+            estado: 'PENDIENTE'
         };
 
         // usamos try / catch / finally para manejar respuestas exitosas, errores de red/servidor y liberar 'carga' siempre
@@ -92,7 +92,7 @@ function Pedidos() {
                 cantidad: 1,
                 importancia: '',
                 metodopago: '',
-                estado: 'Pendiente'
+                estado: 'PENDIENTE'
             });
         } catch (error) {
             // si ocurre algún error (token inválido/vencido, fallo de red o error del backend), mostramos la alerta de fallo
