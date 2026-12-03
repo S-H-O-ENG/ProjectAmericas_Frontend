@@ -5,6 +5,8 @@ import '../css/Inventario.css';
 import NavbarInventario from '../components/NavbarInventario';
 import { construirMovimientoPorAccionProducto } from './Movimientos_Inventario';
 
+
+
 const API_URL = "http://localhost:8080/api/v1/productos";
 
 const OPCIONES_REPUESTOS = [
@@ -21,7 +23,8 @@ const OPCIONES_REPUESTOS = [
 ];
 
 const getAuthHeaders = () => {
-  const token = localStorage.getItem("token"); // Cambia "token" si tu login usa otra clave
+  const token =
+    sessionStorage.getItem("token") || localStorage.getItem("token");
   return token ? { Authorization: `Bearer ${token}` } : {};
 };
 
