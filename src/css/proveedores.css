@@ -1,189 +1,256 @@
+/* ==========================================================
+   PROJECT AMERICAS · Gestión de Proveedores (rol JEFE)
+   Paleta 2: noche  #2B3F5A · #7AB3C9 · #7679B5 · #9993C3 · #C1EDD0
+   Los selectores empiezan por body:has(.page-proveedores), que apunta
+   solo a esta página. El navbar lo estiliza NavbarJefe.css.
+   ========================================================== */
+
 :root {
-    --text: #6b6375;
-    --text-h: #08060d;
-    --bg: #fff;
-    --border: #e5e4e7;
-    --code-bg: #f4f3ec;
-    --accent: #aa3bff;
-    --accent-bg: rgba(170, 59, 255, 0.1);
-    --accent-border: rgba(170, 59, 255, 0.5);
-    --social-bg: rgba(244, 243, 236, 0.5);
-    --shadow:
-        rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
-
-    --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-    --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-    --mono: ui-monospace, Consolas, monospace;
-
-    font: 18px/145% var(--sans);
-    letter-spacing: 0.18px;
-    color-scheme: light dark;
-    color: var(--text);
-    background: var(--bg);
-    font-synthesis: none;
-    text-rendering: optimizeLegibility;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-
-    @media (max-width: 1024px) {
-        font-size: 16px;
-    }
+  --pa-celeste: #7AB3C9;
+  --pa-violeta-medio: #7679B5;
+  --pa-menta: #C1EDD0;
+  --pa-lavanda: #9993C3;
+  --pa-noche: #2B3F5A;
+  --pa-noche-profundo: #172336;
+  --pa-coral: #EB9998;
+  --pa-ambar: #F3D36B;
+  --pa-texto: #eef4f8;
+  --pa-texto-suave: #b9c9d8;
+  --pa-fuente-titulos: 'Bebas Neue', 'Oswald', sans-serif;
+  --pa-fuente-texto: 'Poppins', system-ui, sans-serif;
 }
 
-
-@media (prefers-color-scheme: dark) {
-    :root {
-        --text: #9ca3af;
-        --text-h: #f3f4f6;
-        --bg: #16171d;
-        --border: #2e303a;
-        --code-bg: #1f2028;
-        --accent: #c084fc;
-        --accent-bg: rgba(192, 132, 252, 0.15);
-        --accent-border: rgba(192, 132, 252, 0.5);
-        --social-bg: rgba(47, 48, 58, 0.5);
-        --shadow:
-            rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-    }
-
-    #social .button-icon {
-        filter: invert(1) brightness(2);
-    }
+body:has(.page-proveedores) {
+  font-family: var(--pa-fuente-texto);
+  color: var(--pa-texto);
+  background:
+    radial-gradient(900px 500px at 90% -10%, rgba(118, 121, 181, 0.45), transparent 70%),
+    radial-gradient(700px 500px at 0% 100%, rgba(122, 179, 201, 0.22), transparent 70%),
+    linear-gradient(180deg, var(--pa-noche) 0%, #1d2c42 100%);
+  background-attachment: fixed;
+  min-height: 100vh;
 }
 
-body {
-    margin: 0;
+/* ---------- Estructura ---------- */
+body:has(.page-proveedores) .page-proveedores {
+  max-width: 1280px;
+  margin-inline: auto;
+  padding: 1.5rem clamp(1rem, 3vw, 2rem) 3rem;
 }
 
-#root {
-    width: 100%;
-    max-width: none;
-    margin: 0;
-    text-align: left;
-    border-inline: none;
-    min-height: 100svh;
-    display: flex;
-    flex-direction: column;
-    box-sizing: border-box;
+body:has(.page-proveedores) .encabezado { padding: 0.5rem 0 1.25rem !important; }
+body:has(.page-proveedores) .encabezado h2 {
+  margin: 0;
+  font-family: var(--pa-fuente-titulos);
+  font-weight: 400;
+  font-size: clamp(2.2rem, 5vw, 3.4rem);
+  letter-spacing: 0.06em;
+  color: #fff;
+}
+body:has(.page-proveedores) .encabezado h2::after {
+  content: '';
+  display: block;
+  width: 80px;
+  height: 3px;
+  margin-top: 0.5rem;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--pa-celeste), var(--pa-lavanda));
+}
+body:has(.page-proveedores) .encabezado h5 { margin: 0.6rem 0 0; font-size: 1rem; font-weight: 400; color: var(--pa-texto-suave); }
+
+/* ---------- Tarjetas (Bootstrap .card sobreescrita) ---------- */
+body:has(.page-proveedores) .page-proveedores .card {
+  --bs-card-bg: transparent;
+  --bs-card-color: var(--pa-texto);
+  --bs-card-border-color: transparent;
+  color: var(--pa-texto);
+  background: rgba(23, 35, 54, 0.75);
+  border: 1px solid rgba(122, 179, 201, 0.35);
+  border-radius: 16px;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
 
-h1,
-h2 {
-    font-family: var(--heading);
-    font-weight: 500;
-    color: var(--text-h);
+/* Tres tarjetas de resumen */
+body:has(.page-proveedores) .contenedor-cards .card { height: 100%; }
+body:has(.page-proveedores) .contenedor-cards .header { align-items: center; }
+body:has(.page-proveedores) .contenedor-cards .header span { font-size: 0.9rem; font-weight: 500; color: var(--pa-texto-suave); }
+body:has(.page-proveedores) .contenedor-cards .header i {
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  font-size: 1.1rem;
+  color: var(--pa-celeste);
+  background: rgba(122, 179, 201, 0.12);
+  border: 1px solid rgba(122, 179, 201, 0.4);
+  border-radius: 12px;
+}
+body:has(.page-proveedores) .contenedor-cards .col-md-4:nth-child(2) .header i { color: var(--pa-menta); background: rgba(193, 237, 208, 0.12); border-color: rgba(193, 237, 208, 0.4); }
+body:has(.page-proveedores) .contenedor-cards .col-md-4:nth-child(3) .header i { color: var(--pa-ambar); background: rgba(243, 211, 107, 0.12); border-color: rgba(243, 211, 107, 0.45); }
+
+body:has(.page-proveedores) .contenedor-cards .card h2 {
+  font-family: var(--pa-fuente-titulos);
+  font-weight: 400;
+  font-size: 3rem;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  color: #fff;
+}
+body:has(.page-proveedores) .contenedor-cards .card h2.text-success { color: var(--pa-menta) !important; }
+body:has(.page-proveedores) .contenedor-cards .card h2.text-warning { color: var(--pa-ambar) !important; }
+body:has(.page-proveedores) .contenedor-cards .card p { color: var(--pa-texto-suave); }
+
+/* ---------- Listado ---------- */
+body:has(.page-proveedores) .tabla-contenedor .card-header { padding-top: 0; }
+body:has(.page-proveedores) .tabla-contenedor .card-header h3 {
+  font-family: var(--pa-fuente-titulos);
+  font-weight: 400;
+  font-size: 2rem;
+  letter-spacing: 0.06em;
+  color: var(--pa-celeste) !important;
 }
 
-h1 {
-    font-size: 56px;
-    letter-spacing: -1.68px;
-    margin: 32px 0;
-
-    @media (max-width: 1024px) {
-        font-size: 36px;
-        margin: 20px 0;
-    }
+body:has(.page-proveedores) .btn-registrar {
+  padding: 0.6rem 1.4rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--pa-noche-profundo);
+  background: linear-gradient(135deg, var(--pa-celeste), var(--pa-lavanda));
+  border: 0;
+  border-radius: 999px;
+  box-shadow: 0 0 18px rgba(122, 179, 201, 0.4);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+body:has(.page-proveedores) .btn-registrar:hover {
+  color: var(--pa-noche-profundo);
+  transform: translateY(-2px);
+  box-shadow: 0 0 28px rgba(122, 179, 201, 0.65);
 }
 
-h2 {
-    font-size: 24px;
-    line-height: 118%;
-    letter-spacing: -0.24px;
-    margin: 0 0 8px;
+body:has(.page-proveedores) #tablaProveedores {
+  --bs-table-color: var(--pa-texto);
+  --bs-table-bg: transparent;
+  --bs-table-border-color: rgba(122, 179, 201, 0.2);
+  --bs-table-hover-bg: rgba(122, 179, 201, 0.12);
+  --bs-table-hover-color: #fff;
+  margin: 0;
+}
+body:has(.page-proveedores) #tablaProveedores thead th {
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  color: var(--pa-celeste);
+  background: transparent;
+  border-bottom: 2px solid rgba(122, 179, 201, 0.45);
+}
+body:has(.page-proveedores) #tablaProveedores td { padding: 0.8rem 0.75rem; vertical-align: middle; }
 
-    @media (max-width: 1024px) {
-        font-size: 20px;
-    }
+/* Estado del proveedor */
+body:has(.page-proveedores) #tablaProveedores .badge {
+  min-width: 5.6rem;
+  padding: 0.35rem 0.8rem;
+  font-weight: 600;
+  border: 1px solid transparent;
+  border-radius: 999px;
+}
+body:has(.page-proveedores) #tablaProveedores .badge.bg-success { color: var(--pa-menta) !important; background: rgba(193, 237, 208, 0.14) !important; border-color: rgba(193, 237, 208, 0.6); }
+body:has(.page-proveedores) #tablaProveedores .badge.bg-warning { color: var(--pa-ambar) !important; background: rgba(243, 211, 107, 0.14) !important; border-color: rgba(243, 211, 107, 0.6); }
+body:has(.page-proveedores) #tablaProveedores .badge.bg-danger  { color: var(--pa-coral) !important; background: rgba(235, 153, 152, 0.14) !important; border-color: rgba(235, 153, 152, 0.6); }
+
+/* Acciones: editar (celeste) y eliminar (coral) */
+body:has(.page-proveedores) #tablaProveedores .btn-warning {
+  --bs-btn-color: var(--pa-celeste);
+  --bs-btn-bg: transparent;
+  --bs-btn-border-color: var(--pa-celeste);
+  --bs-btn-hover-color: var(--pa-noche-profundo);
+  --bs-btn-hover-bg: var(--pa-celeste);
+  --bs-btn-hover-border-color: var(--pa-celeste);
+  --bs-btn-active-color: var(--pa-noche-profundo);
+  --bs-btn-active-bg: var(--pa-celeste);
+  --bs-btn-active-border-color: var(--pa-celeste);
+}
+body:has(.page-proveedores) #tablaProveedores .btn-danger {
+  --bs-btn-color: var(--pa-coral);
+  --bs-btn-bg: transparent;
+  --bs-btn-border-color: var(--pa-coral);
+  --bs-btn-hover-color: var(--pa-noche-profundo);
+  --bs-btn-hover-bg: var(--pa-coral);
+  --bs-btn-hover-border-color: var(--pa-coral);
+  --bs-btn-active-color: var(--pa-noche-profundo);
+  --bs-btn-active-bg: var(--pa-coral);
+  --bs-btn-active-border-color: var(--pa-coral);
+}
+body:has(.page-proveedores) #tablaProveedores .btn-sm { border-radius: 999px; padding-inline: 0.7rem; }
+
+/* ---------- Ventana de registro / edición ---------- */
+body:has(.page-proveedores) .modal-content.text-bg-dark {
+  color: var(--pa-texto) !important;
+  background: linear-gradient(160deg, #2B3F5A 0%, #1d2c42 60%, #172336 100%) !important;
+  border: 1px solid var(--pa-celeste) !important;
+  border-radius: 18px;
+  box-shadow: 0 0 40px rgba(122, 179, 201, 0.3), 0 20px 60px rgba(0, 0, 0, 0.6);
+}
+body:has(.page-proveedores) .modal-content .modal-header,
+body:has(.page-proveedores) .modal-content .modal-footer { border-color: rgba(122, 179, 201, 0.25); }
+body:has(.page-proveedores) .modal-content .modal-title {
+  font-family: var(--pa-fuente-titulos);
+  font-weight: 400;
+  font-size: 1.9rem;
+  letter-spacing: 0.06em;
+  color: var(--pa-menta);
 }
 
-p {
-    margin: 0;
+body:has(.page-proveedores) .modal-content .form-control,
+body:has(.page-proveedores) .modal-content .form-select {
+  color: var(--pa-texto);
+  background-color: rgba(122, 179, 201, 0.10);
+  border: 1px solid rgba(122, 179, 201, 0.40);
+  border-radius: 10px;
+  padding: 0.65rem 0.9rem;
+}
+body:has(.page-proveedores) .modal-content .form-select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%237AB3C9' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3E%3C/svg%3E");
+}
+body:has(.page-proveedores) .modal-content .form-select option { color: var(--pa-texto); background: var(--pa-noche-profundo); }
+body:has(.page-proveedores) .modal-content .form-control::placeholder { color: rgba(185, 201, 216, 0.55); }
+body:has(.page-proveedores) .modal-content .form-control:focus,
+body:has(.page-proveedores) .modal-content .form-select:focus {
+  color: #fff;
+  background-color: rgba(122, 179, 201, 0.18);
+  border-color: var(--pa-celeste);
+  box-shadow: 0 0 0 0.2rem rgba(122, 179, 201, 0.25);
+}
+body:has(.page-proveedores) .modal-content .btn-secondary {
+  --bs-btn-color: var(--pa-lavanda);
+  --bs-btn-bg: transparent;
+  --bs-btn-border-color: var(--pa-lavanda);
+  --bs-btn-hover-color: var(--pa-noche-profundo);
+  --bs-btn-hover-bg: var(--pa-lavanda);
+  --bs-btn-hover-border-color: var(--pa-lavanda);
+  border-radius: 999px;
 }
 
-code,
-.counter {
-    font-family: var(--mono);
-    display: inline-flex;
-    border-radius: 4px;
-    color: var(--text-h);
+/* ---------- Alertas (SweetAlert2) en tema oscuro ---------- */
+body:has(.page-proveedores) .swal2-popup {
+  color: var(--pa-texto);
+  background: linear-gradient(160deg, #2B3F5A, #172336);
+  border: 1px solid var(--pa-celeste);
+  border-radius: 18px;
+}
+body:has(.page-proveedores) .swal2-title { font-family: var(--pa-fuente-titulos); font-weight: 400; letter-spacing: 0.05em; color: var(--pa-menta); }
+body:has(.page-proveedores) .swal2-html-container { color: var(--pa-texto-suave); }
+body:has(.page-proveedores) .swal2-confirm { color: var(--pa-noche-profundo) !important; background: linear-gradient(135deg, var(--pa-celeste), var(--pa-lavanda)) !important; border-radius: 999px; }
+body:has(.page-proveedores) .swal2-cancel { border-radius: 999px; }
+
+/* ---------- Accesibilidad ---------- */
+body:has(.page-proveedores) .btn-registrar:focus-visible,
+body:has(.page-proveedores) #tablaProveedores .btn:focus-visible,
+body:has(.page-proveedores) .modal-content .btn:focus-visible {
+  outline: 3px solid var(--pa-celeste);
+  outline-offset: 2px;
 }
 
-code {
-    font-size: 15px;
-    line-height: 135%;
-    padding: 4px 8px;
-    background: var(--code-bg);
-}
-
-.page-proveedores {
-    min-height: 100vh;
-    padding: 24px 10px 40px;
-    background: #09090f;
-    color: #f1f1f4;
-}
-
-.page-proveedores .encabezado {
-    max-width: 1200px;
-    margin: 0 auto 24px;
-    background: #12121f;
-    border: 1px solid #2b2152;
-    border-radius: 12px;
-}
-
-.page-proveedores .encabezado h2,
-.page-proveedores .encabezado h5 {
-    color: #f1f1f4;
-}
-
-.page-proveedores .busquedar {
-    max-width: 1200px;
-    margin: 0 auto;
-}
-
-.page-proveedores .card {
-    background: #12121f;
-    border: 1px solid #2b2152;
-    border-radius: 12px;
-    color: #f1f1f4;
-}
-
-.page-proveedores .card span,
-.page-proveedores .card p {
-    color: #a3a3b8;
-}
-
-.page-proveedores .card h2 {
-    color: #f1f1f4;
-}
-
-.page-proveedores .table {
-    color: #f1f1f4;
-    margin-bottom: 0;
-}
-
-.page-proveedores .table th {
-    background: #181824;
-    color: #a3a3b8;
-    border-bottom: 1px solid #2b2152;
-}
-
-.page-proveedores .table td {
-    background: #12121f;
-    color: #f1f1f4;
-    border-bottom: 1px solid #2b2152;
-}
-
-.page-proveedores .table-hover tbody tr:hover td {
-    background: #191926;
-}
-
-.page-proveedores .btn-registrar {
-    background: #5f1ed7;
-    color: white;
-    border: none;
-}
-
-.page-proveedores .btn-registrar:hover {
-    background: #6f42c1;
-    color: white;
+@media (prefers-reduced-motion: reduce) {
+  body:has(.page-proveedores) .btn-registrar { transition: none; }
 }

@@ -3,7 +3,6 @@ import { useState, useEffect } from 'react';
 // useEffect: ejecuta la carga inicial de pedidos una sola vez al montar el componente
 import axios from 'axios';
 import Swal from 'sweetalert2';
-
 import NavbarJefe from '../components/NavbarJefe';
 import '../css/PanelJefe.css';
 import '../css/token.css'
@@ -62,30 +61,30 @@ function PanelJefe() {
 
     // Función para actualizar el estado ('RECIBIDO' o 'CANCELADO') de un pedido
     const cambiarestado = async (id, nuevoestado) => {
-        const token = obtenerToken();
+    const token = obtenerToken();
 
-        try {
-            await axios.patch(
-                `${API_URL}/${id}/estado`,
-                { estado: nuevoestado },
-                {
-                    headers: {
-                        Authorization: `Bearer ${token}`
-                    }
+    try {
+        await axios.patch(
+            `${API_URL}/${id}/estado`,
+            { EstadoPedido: nuevoestado },
+            {
+                headers: {
+                    Authorization: `Bearer ${token}`
                 }
-            );
-            await consultar();
-        } catch (error) {
-            const status = error.response?.status;
-            const detalle = error.response?.data?.message || error.response?.data || error.message;
-            console.error('Error al actualizar estado:', status, detalle);
-            Swal.fire({
-                icon: 'error',
-                title: 'Error al actualizar',
-                text: status ? `HTTP ${status}: ${typeof detalle === 'string' ? detalle : 'Revisa la consola'}` : error.message
-            });
-        }
-    };
+            }
+        );
+        await consultar();
+    } catch (error) {
+        const status = error.response?.status;
+        const detalle = error.response?.data?.message || error.response?.data || error.message;
+        console.error('Error al actualizar estado:', status, detalle);
+        Swal.fire({
+            icon: 'error',
+            title: 'Error al actualizar',
+            text: status ? `HTTP ${status}: ${typeof detalle === 'string' ? detalle : 'Revisa la consola'}` : error.message
+        });
+    }
+};
 
     const obtenerClaseEstado = (estado) => {
         const valor = (estado || 'PENDIENTE').toUpperCase();
