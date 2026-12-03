@@ -1,14 +1,27 @@
 import React, { useState, useMemo, useEffect, useCallback } from "react";
-import axios from "axios";
 import NavbarInventario from "../components/NavbarInventario";
 import "../css/Movimientos.css";
 
-const MOVIMIENTOS_API_URL = "http://localhost:8080/api/v1/productos";
+const STORAGE_KEY_MOVIMIENTOS = "betancourt_movimientos_inventario";
 
-const getAuthHeaders = () => {
-  const token = localStorage.getItem("token");
-  return token ? { Authorization: `Bearer ${token}` } : {};
-};
+function leerMovimientosGuardados() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY_MOVIMIENTOS);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (error) {
+    console.error("Error al leer movimientos de localStorage:", error);
+    return [];
+  }
+}
+
+function guardarMovimientosEnStorage(lista) {
+  try {
+    localStorage.setItem(STORAGE_KEY_MOVIMIENTOS, JSON.stringify(lista));
+  } catch (error) {
+    console.error("Error al guardar movimientos en localStorage:", error);
+  }
+}
 
 function normalizarMovimiento(raw, index = 0) {
   const fechaRaw = raw.fecha || raw.fechaRegistro || new Date().toISOString();
@@ -29,13 +42,13 @@ function normalizarMovimiento(raw, index = 0) {
           .slice(0, 5)}`
       : String(fechaRaw));
 
-  const tipoBackend = String(raw.tipo || "Ajuste").toUpperCase();
+  const tipoRaw = String(raw.tipo || "Ajuste").toUpperCase();
   let tipo = raw.tipo || "Ajuste";
-  if (tipoBackend === "CREACION" || tipoBackend === "ENTRADA") {
+  if (tipoRaw === "CREACION" || tipoRaw === "ENTRADA") {
     tipo = "Entrada";
-  } else if (tipoBackend === "ELIMINACION" || tipoBackend === "SALIDA") {
+  } else if (tipoRaw === "ELIMINACION" || tipoRaw === "SALIDA" || tipoRaw === "BORRAR") {
     tipo = "Salida";
-  } else if (tipoBackend === "ACTUALIZACION" || tipoBackend === "AJUSTE") {
+  } else if (tipoRaw === "ACTUALIZACION" || tipoRaw === "AJUSTE") {
     tipo = "Ajuste";
   }
 
@@ -48,11 +61,11 @@ function normalizarMovimiento(raw, index = 0) {
     tipo,
     motivo:
       raw.motivo ||
-      (tipoBackend === "CREACION"
+      (tipoRaw === "CREACION"
         ? "Registro de nuevo producto"
-        : tipoBackend === "ACTUALIZACION"
+        : tipoRaw === "ACTUALIZACION"
         ? "Modificación de producto"
-        : tipoBackend === "ELIMINACION"
+        : tipoRaw === "ELIMINACION" || tipoRaw === "BORRAR"
         ? "Eliminación de producto"
         : "Movimiento de inventario"),
     productoId: raw.productoId ?? "—",
@@ -75,11 +88,13 @@ export function construirMovimientoPorAccionProducto({
   const fechaRegistro = `${ahora.toISOString().slice(0, 10)} ${ahora
     .toTimeString()
     .slice(0, 5)}`;
-  const idGenerado = `MOV-${Date.now().toString().slice(-5)}`;
+  const idGenerado = `MOV-${Date.now().toString().slice(-6)}`;
+
+  let movimiento;
 
   if (accion === "AGREGAR") {
     const cant = Number(productoActual?.cantidad ?? 0);
-    return {
+    movimiento = {
       id: idGenerado,
       fechaEstipulada,
       fechaRegistro,
@@ -93,9 +108,7 @@ export function construirMovimientoPorAccionProducto({
       estado: "Activo",
       observaciones: `Producto agregado al inventario (stock inicial: ${cant}).`
     };
-  }
-
-  if (accion === "MODIFICAR") {
+  } else if (accion === "MODIFICAR") {
     const cantNueva = Number(productoActual?.cantidad ?? 0);
     const cantPrevia = Number(productoAnterior?.cantidad ?? 0);
     const diferencia = cantNueva - cantPrevia;
@@ -114,7 +127,7 @@ export function construirMovimientoPorAccionProducto({
       motivo = "Reducción de stock por edición de producto";
     }
 
-    return {
+    movimiento = {
       id: idGenerado,
       fechaEstipulada,
       fechaRegistro,
@@ -131,53 +144,55 @@ export function construirMovimientoPorAccionProducto({
       estado: "Activo",
       observaciones: `Stock anterior: ${cantPrevia} -> Stock nuevo: ${cantNueva}.`
     };
+  } else {
+    // BORRAR
+    const cantEliminada = Number(
+      productoAnterior?.cantidad ?? productoActual?.cantidad ?? 0
+    );
+    movimiento = {
+      id: idGenerado,
+      fechaEstipulada,
+      fechaRegistro,
+      tipo: "Salida",
+      motivo: "Eliminación de producto",
+      productoId: productoActual?.id ?? productoAnterior?.id ?? "—",
+      productoNombre:
+        productoActual?.nombre ??
+        productoActual?.Lproducto ??
+        productoAnterior?.nombre ??
+        productoAnterior?.Lproducto ??
+        "Producto",
+      cantidad: cantEliminada,
+      responsable,
+      estado: "Activo",
+      observaciones: `Producto eliminado del inventario (unidades retiradas: ${cantEliminada}).`
+    };
   }
 
-  const cantEliminada = Number(
-    productoAnterior?.cantidad ?? productoActual?.cantidad ?? 0
-  );
-  return {
-    id: idGenerado,
-    fechaEstipulada,
-    fechaRegistro,
-    tipo: cantEliminada > 0 ? "Salida" : "Ajuste",
-    motivo: "Eliminación de producto",
-    productoId: productoActual?.id ?? productoAnterior?.id ?? "—",
-    productoNombre:
-      productoActual?.nombre ??
-      productoActual?.Lproducto ??
-      productoAnterior?.nombre ??
-      productoAnterior?.Lproducto ??
-      "Producto",
-    cantidad: cantEliminada,
-    responsable,
-    estado: "Activo",
-    observaciones: `Producto eliminado del inventario (unidades retiradas: ${cantEliminada}).`
-  };
+  // Se guarda de inmediato en localStorage incluso si la vista Movimientos no está abierta
+  const normalizado = normalizarMovimiento(movimiento);
+  const actuales = leerMovimientosGuardados();
+  const sinDuplicado = actuales.filter((m) => m.id !== normalizado.id);
+  guardarMovimientosEnStorage([normalizado, ...sinDuplicado]);
+
+  if (typeof window !== "undefined" && window.__refrescarMovimientosInventario) {
+    window.__refrescarMovimientosInventario();
+  }
+
+  return normalizado;
 }
 
 export async function registrarMovimientoEnApi(movimiento) {
-  const payload = {
-    fechaEstipulada: movimiento.fechaEstipulada,
-    tipo: String(movimiento.tipo || "AJUSTE").toUpperCase(),
-    motivo: movimiento.motivo,
-    productoId: Number(movimiento.productoId) || null,
-    productoNombre: movimiento.productoNombre,
-    cantidad: Number(movimiento.cantidad) || 0,
-    responsable: movimiento.responsable || "Administrador",
-    estado: movimiento.estado || "Activo",
-    observaciones: movimiento.observaciones || ""
-  };
-
-  const resp = await axios.post(MOVIMIENTOS_API_URL, payload, {
-    headers: getAuthHeaders()
-  });
+  const normalizado = normalizarMovimiento(movimiento);
+  const actuales = leerMovimientosGuardados();
+  const sinDuplicado = actuales.filter((m) => m.id !== normalizado.id);
+  guardarMovimientosEnStorage([normalizado, ...sinDuplicado]);
 
   if (typeof window !== "undefined" && window.__refrescarMovimientosInventario) {
-    await window.__refrescarMovimientosInventario();
+    window.__refrescarMovimientosInventario();
   }
 
-  return normalizarMovimiento(resp.data);
+  return normalizado;
 }
 
 export async function registrarMovimientoDesdeProducto({
@@ -199,7 +214,7 @@ export async function registrarMovimientoDesdeProducto({
     return await window.__registrarMovimientoInventario(movimiento);
   }
 
-  return await registrarMovimientoEnApi(movimiento);
+  return movimiento;
 }
 
 export default function Movimientos({
@@ -208,8 +223,9 @@ export default function Movimientos({
   setVistaActual,
   alSalir
 }) {
-  const [movimientosApi, setMovimientosApi] = useState([]);
-  const [cargando, setCargando] = useState(false);
+  const [movimientosGuardados, setMovimientosGuardados] = useState(() =>
+    leerMovimientosGuardados().map((item, idx) => normalizarMovimiento(item, idx))
+  );
 
   const [fechaInicial, setFechaInicial] = useState("");
   const [fechaFinal, setFechaFinal] = useState("");
@@ -222,28 +238,20 @@ export default function Movimientos({
   const [modalReporteAbierto, setModalReporteAbierto] = useState(false);
   const [mensajeSistema, setMensajeSistema] = useState(null);
 
-  const consultarMovimientos = useCallback(async () => {
-    setCargando(true);
-    try {
-      const resp = await axios.get(MOVIMIENTOS_API_URL, {
-        headers: getAuthHeaders()
-      });
-      const lista = Array.isArray(resp.data) ? resp.data : [];
-      setMovimientosApi(lista.map((item, idx) => normalizarMovimiento(item, idx)));
-    } catch (error) {
-      console.error("Error al consultar movimientos desde API:", error);
-    } finally {
-      setCargando(false);
-    }
+  const recargarDesdeStorage = useCallback(() => {
+    const lista = leerMovimientosGuardados().map((item, idx) =>
+      normalizarMovimiento(item, idx)
+    );
+    setMovimientosGuardados(lista);
   }, []);
 
   useEffect(() => {
-    consultarMovimientos();
-  }, [consultarMovimientos]);
+    recargarDesdeStorage();
+  }, [recargarDesdeStorage]);
 
   const movimientos = useMemo(() => {
     const combinados = [
-      ...movimientosApi,
+      ...movimientosGuardados,
       ...(Array.isArray(movimientosProp)
         ? movimientosProp.map((item, idx) => normalizarMovimiento(item, idx))
         : [])
@@ -251,12 +259,12 @@ export default function Movimientos({
 
     const vistos = new Set();
     return combinados.filter((mov) => {
-      const clave = `${mov.id}-${mov.fechaRegistro}-${mov.productoId}-${mov.cantidad}`;
+      const clave = `${mov.id}-${mov.motivo}-${mov.productoId}-${mov.cantidad}`;
       if (vistos.has(clave)) return false;
       vistos.add(clave);
       return true;
     });
-  }, [movimientosApi, movimientosProp]);
+  }, [movimientosGuardados, movimientosProp]);
 
   const errorRangoFechas = useMemo(() => {
     if (fechaInicial && fechaFinal && fechaInicial > fechaFinal) {
@@ -285,13 +293,18 @@ export default function Movimientos({
           const coincideCod = String(mov.id || "")
             .toLowerCase()
             .includes(termino);
-          if (!coincideNombre && !coincideId && !coincideCod) return false;
+          const coincideMotivo = String(mov.motivo || "")
+            .toLowerCase()
+            .includes(termino);
+          if (!coincideNombre && !coincideId && !coincideCod && !coincideMotivo) {
+            return false;
+          }
         }
 
         return true;
       })
       .sort((a, b) =>
-        String(b.fechaEstipulada).localeCompare(String(a.fechaEstipulada))
+        String(b.fechaRegistro).localeCompare(String(a.fechaRegistro))
       );
   }, [
     movimientos,
@@ -368,17 +381,27 @@ export default function Movimientos({
     });
   };
 
-  if (typeof window !== "undefined") {
-    window.__refrescarMovimientosInventario = consultarMovimientos;
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    window.__refrescarMovimientosInventario = recargarDesdeStorage;
     window.__registrarMovimientoInventario = async (mov) => {
+      const normalizado = normalizarMovimiento(mov);
+      const actuales = leerMovimientosGuardados();
+      const sinDuplicado = actuales.filter((m) => m.id !== normalizado.id);
+      guardarMovimientosEnStorage([normalizado, ...sinDuplicado]);
+      recargarDesdeStorage();
+
       if (onRegistrarMovimiento) {
-        await onRegistrarMovimiento(mov);
-      } else {
-        await registrarMovimientoEnApi(mov);
+        await onRegistrarMovimiento(normalizado);
       }
-      await consultarMovimientos();
     };
-  }
+
+    return () => {
+      delete window.__refrescarMovimientosInventario;
+      delete window.__registrarMovimientoInventario;
+    };
+  }, [onRegistrarMovimiento, recargarDesdeStorage]);
 
   return (
     <div className="d-flex">
@@ -424,10 +447,9 @@ export default function Movimientos({
               <button
                 type="button"
                 className="mov-btn"
-                onClick={consultarMovimientos}
-                disabled={cargando}
+                onClick={recargarDesdeStorage}
               >
-                {cargando ? "Actualizando..." : "Actualizar"}
+                Actualizar
               </button>
               <button
                 type="button"
@@ -481,10 +503,10 @@ export default function Movimientos({
             </div>
 
             <div className="mov-field mov-field-grow">
-              <label>Producto (nombre o ID)</label>
+              <label>Producto (nombre, ID o motivo)</label>
               <input
                 type="text"
-                placeholder="Buscar por nombre o ID..."
+                placeholder="Buscar por nombre, ID o motivo..."
                 value={productoFiltro}
                 onChange={(e) => {
                   setProductoFiltro(e.target.value);
@@ -536,8 +558,6 @@ export default function Movimientos({
                     <td colSpan="6" className="mov-empty-state">
                       {errorRangoFechas
                         ? errorRangoFechas
-                        : cargando
-                        ? "Cargando movimientos..."
                         : movimientos.length === 0
                         ? "Aún no hay movimientos registrados. Agrega, modifica o elimina un producto para registrar movimientos."
                         : "No se encontraron movimientos para los criterios seleccionados."}
