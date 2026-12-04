@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
 import Swal from 'sweetalert2';
+import { Modal } from 'bootstrap';
 import { Routes, Route, useNavigate, useLocation } from 'react-router-dom';
 
 import PanelJefe from './pages/PanelJefe.jsx';
@@ -18,6 +19,7 @@ import './App.css';
 import './css/token.css';
 
 const LOGIN_URL = 'http://localhost:8080/api/auth/login';
+const RECUPERAR_URL = 'http://localhost:8080/api/auth/recuperar'; // se usa una api para el funcionamiento del backend en java 
 
 const RUTA_POR_ROL = {
   SUPER_ADMIN: '/Inicio',
@@ -39,6 +41,7 @@ function Landing() {
   const [mensaje, setMensaje] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [cedula, setCedula] = useState('');
 
   useEffect(() => {
     const spotlight = document.querySelector('.pa-grid-spotlight');
@@ -56,6 +59,50 @@ function Landing() {
     return () => window.removeEventListener('mousemove', handleMouseMove);
   }, []);
 
+  // Cierra el modal de login y, cuando termina de cerrarse, abre el de recuperación
+  function abrirModalRecuperacion(e) {
+    e.preventDefault();
+
+    const loginEl = document.getElementById('loginModal');
+    const recEl = document.getElementById('RecuperalModal');
+    if (!loginEl || !recEl) return;
+
+    loginEl.addEventListener(
+      'hidden.bs.modal',
+      () => Modal.getOrCreateInstance(recEl).show(),
+      { once: true }
+    );
+
+    Modal.getOrCreateInstance(loginEl).hide();
+  }
+
+  async function recuperarPassword(e) {
+  e.preventDefault();
+  if (!cedula.trim()) return;
+
+  try {
+    const { data } = await axios.post(RECUPERAR_URL, { cedula: Number(cedula) });
+
+    const recEl = document.getElementById('RecuperalModal');
+    if (recEl) Modal.getInstance(recEl)?.hide();
+    limpiarModalBootstrap();
+    setCedula('');
+
+    await Swal.fire({
+      icon: 'success',
+      title: 'Contraseña restablecida',
+      html: `Cuenta: <b>${data.correo}</b><br><br>
+             Nueva contraseña:<br>
+             <code style="font-size:1.4rem">${data.nuevaPassword}</code>`,
+    });
+  } catch (error) {
+    const texto = error.response?.status === 404
+      ? 'No existe un usuario con esa cédula.'
+      : 'No se pudo procesar la solicitud.';
+    Swal.fire('Error', texto, 'error');
+    console.error(error);
+  }
+}
   async function login(e) {
     e.preventDefault();
     setMensaje('');
@@ -137,6 +184,7 @@ function Landing() {
         </div>
       </header>
 
+      {/* Modal 1: Iniciar Sesión */}
       <div className="modal fade" id="loginModal" tabIndex="-1">
         <div className="modal-dialog modal-dialog-centered">
           <div className="modal-content modal-login">
@@ -186,10 +234,55 @@ function Landing() {
                 </button>
 
                 <div className="d-flex justify-content-between mt-3">
-                  <a href="#loginModal" className="link-login">¿Olvidaste tu contraseña?</a>
+                  <a
+                    href="#RecuperalModal"
+                    className="link-login"
+                    onClick={abrirModalRecuperacion}
+                  >
+                    ¿Olvidaste tu contraseña?
+                  </a>
                 </div>
               </form>
               {mensaje && <p className="text-danger text-center mt-2">{mensaje}</p>}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Modal 2: Recuperar contraseña (pide cédula) */}
+      <div className="modal fade" id="RecuperalModal" tabIndex="-1" aria-hidden="true">
+        <div className="modal-dialog modal-dialog-centered">
+          <div className="modal-content modal-login">
+            <div className="modal-header border-0">
+              <h2 className="modal-title w-100 text-center">Recuperar Contraseña</h2>
+              <button
+                type="button"
+                className="btn-cerrar"
+                data-bs-dismiss="modal"
+                aria-label="Cerrar"
+              >
+                X
+              </button>
+            </div>
+            <div className="modal-body">
+              <form onSubmit={recuperarPassword}>
+                <div className="mb-4">
+                  <label htmlFor="cedula" className="form-label">Cédula:</label>
+                  <input
+                    type="number"
+                    className="form-control"
+                    id="cedula"
+                    placeholder="Ingresa tu cédula"
+                    required
+                    value={cedula}
+                    onChange={(e) => setCedula(e.target.value)}
+                  />
+                </div>
+
+                <button type="submit" className="btn btn-login btn-ingresar w-100">
+                  Recuperar contraseña
+                </button>
+              </form>
             </div>
           </div>
         </div>
@@ -223,7 +316,7 @@ function Landing() {
           style={{ background: 'rgba(24, 24, 31, 0.6)', borderRadius: '8px' }}
         >
           <h2 className="mb-4">Encuéntranos</h2>
-          <h4 className='mb-4'>Project Americas</h4>
+          <h4 className="mb-4">Project Americas</h4>
           <div
             className="ratio ratio-21x9 mx-auto"
             style={{ maxWidth: '1000px', borderRadius: '8px', overflow: 'hidden' }}
